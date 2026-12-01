@@ -5,17 +5,24 @@ import { cn } from '@/libs/utils';
 export interface BrandMarkProps {
   size?: number;
   className?: string;
+  /** Tuile blanche pour faire ressortir le sceau sur le rail sombre. */
+  solid?: boolean;
 }
 
 /**
  * Official IAV Hassan II / EPSA Agadir Seal BrandMark.
  */
-export function BrandMark({ size = 32, className }: BrandMarkProps) {
+export function BrandMark({
+  size = 32,
+  className,
+  solid = false,
+}: BrandMarkProps) {
   return (
     <div
       style={{ width: size, height: size }}
       className={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/10 p-0.5 shadow-xs',
+        'relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-xs',
+        solid ? 'bg-white p-[3px] ring-1 ring-white/25' : 'bg-white/10 p-0.5',
         className,
       )}
     >
@@ -24,7 +31,7 @@ export function BrandMark({ size = 32, className }: BrandMarkProps) {
         alt={siteConfig.appName}
         width={size}
         height={size}
-        className="object-contain"
+        className="h-full w-full object-contain"
         priority
       />
     </div>

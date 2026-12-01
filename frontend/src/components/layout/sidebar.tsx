@@ -49,7 +49,7 @@ export function Sidebar({ collapsed }: SidebarProps) {
           className="app-sider__brand"
           aria-label={t('breadcrumbHome')}
         >
-          <BrandMark size={32} />
+          <BrandMark size={40} solid />
           <div data-brand-name className="ms-2.5 flex flex-col leading-tight">
             <span className="text-[14px] font-bold tracking-tight text-white">
               EPSA Agadir

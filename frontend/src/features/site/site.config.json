@@ -3,11 +3,13 @@
   "version": "2.0.0",
   "tagline": "Plateforme d'Évaluation Automatisée & AMC",
   "description": "Système d'Information, d'Évaluation et de Correction Automatisée des Examens — EPSA Agadir.",
-  "domain": "http://localhost:5173",
+  "domain": "https://amc.epsa-agadir.com",
   "supportEmail": "contact@epsa.ac.ma",
   "apiPrefix": "/api/backend",
   "languages": {
-    "supported": ["fr", "en", "ar"],
+    "supported": [
+      "fr"
+    ],
     "default": "fr",
     "locales": {
       "fr": {

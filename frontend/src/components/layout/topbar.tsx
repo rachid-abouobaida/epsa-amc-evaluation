@@ -62,7 +62,7 @@ export function Topbar({
       <button
         type="button"
         onClick={onOpenSearch}
-        className="ms-1 hidden h-9 w-64 items-center gap-2 rounded-lg border border-black/8 bg-black/2 px-3 text-sm text-black/45 transition-colors hover:border-black/15 hover:bg-black/4 md:flex dark:border-white/10 dark:bg-white/4 dark:text-white/45 dark:hover:border-white/20 dark:hover:bg-white/6"
+        className="ms-1 hidden h-9 w-64 xl:w-96 items-center gap-2 rounded-lg border border-black/8 bg-black/2 px-3 text-sm text-black/45 transition-colors hover:border-black/15 hover:bg-black/4 md:flex dark:border-white/10 dark:bg-white/4 dark:text-white/45 dark:hover:border-white/20 dark:hover:bg-white/6"
         aria-label={t('searchPlaceholder')}
       >
         <SearchOutlined />
@@ -99,7 +99,7 @@ export function Topbar({
             <Avatar size={30} className="!bg-[var(--accent)] !text-xs">
               {initialsOf(user?.name ?? user?.email ?? '')}
             </Avatar>
-            <span className="hidden max-w-32 truncate text-xs font-medium xl:inline">
+            <span className="hidden max-w-44 truncate text-xs font-medium xl:inline">
               {user?.name ?? user?.email}
             </span>
           </button>
