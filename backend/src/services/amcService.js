@@ -432,7 +432,7 @@ ${questionSeparatorBlock}}
   } else {
     identBlock = ''
       + '  \\begin{minipage}{.50\\linewidth}\n'
-      + '    \\textbf{Matricule:} \\AMCassociation{' + assocKey + '}\\\\[1mm]\n'
+      + '    \\textbf{Num d’ordre:} \\AMCassociation{' + assocKey + '}\\\\[1mm]\n'
       + '    \\AMCcode{' + assocKey + '}{' + codeLen + '}\n'
       + '  \\end{minipage}\n'
   }
