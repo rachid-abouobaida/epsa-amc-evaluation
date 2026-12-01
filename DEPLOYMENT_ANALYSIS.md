@@ -14,6 +14,11 @@ développement.
 démonstration), pas de mise en production publique avant correction des points
 P0 ci-dessous.
 
+> **Mise à jour — 1er décembre 2026** : un POC contrôlé a été déployé sur
+> `https://amc.epsa-agadir.com`, derrière une authentification HTTP Caddy.
+> Les corrections de l’image backend, du mode production et de la limitation
+> des ressources ont été appliquées. Voir la section 9.
+
 ---
 
 ## 2. Architecture
@@ -173,3 +178,40 @@ En plus de l’option A :
   correction du Dockerfile backend et de la configuration Compose.
 - **Déploiement public** : à reporter jusqu’à l’ajout de l’authentification
   backend et de la sécurisation des données.
+
+
+---
+
+## 9. État du déploiement POC
+
+Déployé sur le serveur existant :
+
+- URL : `https://amc.epsa-agadir.com`
+- Accès protégé par **basic auth Caddy** ;
+- login applicatif de démonstration ;
+- frontend, backend, worker, PostgreSQL et Redis sur le réseau Docker interne ;
+- base PostgreSQL initialisée, healthcheck API OK ;
+- compilation LaTeX/AMC testée avec un examen de validation.
+
+### Optimisations appliquées
+
+| Service | Limite mémoire | CPU |
+|---|---:|---:|
+| PostgreSQL | 512 Mo | 0,75 |
+| Redis | 256 Mo | 0,25 |
+| Backend | 1 Go | 1,0 |
+| Worker AMC | 3 Go | 1,5 |
+| Frontend | 384 Mo | 0,5 |
+
+- lots AMC réduits à 25 dossiers / 10 scans ;
+- concurrence worker à 1 ;
+- cache de build Docker nettoyé (≈ 20 Go libérés) ;
+- logs Docker limités et rotationnés ;
+- Redis avec limite mémoire et persistance AOF.
+
+### Reste à faire avant production publique
+
+- authentification et autorisation réelles côté API ;
+- sauvegardes automatiques des volumes ;
+- connectivité scanner/VPN ;
+- supervision et alertes.

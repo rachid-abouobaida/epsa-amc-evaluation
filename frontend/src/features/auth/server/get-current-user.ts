@@ -21,15 +21,7 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
     cookieStore.get(SESSION_COOKIE)?.value,
   );
   if (!claims) {
-    return {
-      id: 'epsa-admin-01',
-      email: 'admin@epsa.ac.ma',
-      name: 'Administrateur EPSA',
-      role: 'admin',
-      permissions: getPermissionsForRole('admin'),
-      issuer: 'epsa-local',
-      authMethod: 'demo',
-    };
+    return null;
   }
 
   return {

@@ -16,8 +16,13 @@ RUN corepack enable
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Build-time env must be provided (Next inlines NEXT_PUBLIC_*). Values are
-# placeholders: runtime values come from the container environment.
+# Public values are inlined by Next at build time.
+ARG NEXT_PUBLIC_APP_URL=https://amc.epsa-agadir.com
+ARG NEXT_PUBLIC_API_URL=https://amc.epsa-agadir.com/api
+ARG NEXT_PUBLIC_DEMO_MODE=true
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_DEMO_MODE=$NEXT_PUBLIC_DEMO_MODE
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_ENV_VALIDATION=true
 RUN pnpm run build

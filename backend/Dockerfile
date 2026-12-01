@@ -10,12 +10,12 @@ RUN set -eux; \
     npm config set fetch-retry-maxtimeout 120000; \
     i=1; \
     until [ "$i" -gt 3 ]; do \
-      npm install --no-audit --no-fund && break; \
+      npm ci --no-audit --no-fund && break; \
       if [ "$i" -eq 3 ]; then \
-        echo "npm install failed after $i attempts"; \
+        echo "npm ci failed after $i attempts"; \
         exit 1; \
       fi; \
-      echo "npm install failed (attempt $i), retrying in 10s..."; \
+      echo "npm ci failed (attempt $i), retrying in 10s..."; \
       i=$((i + 1)); \
       sleep 10; \
     done
@@ -70,8 +70,9 @@ WORKDIR /app
 # Copy pre-installed node_modules from deps stage
 COPY --from=deps /app/node_modules ./node_modules
 
-# Copy package manifest
+# Copy package manifest and application source
 COPY package.json ./
+COPY src ./src
 
-# Default command: nodemon for hot-reload (src is mounted as volume)
+# Development default (nodemon); production uses `command: npm start`
 CMD ["npm", "run", "dev"]
