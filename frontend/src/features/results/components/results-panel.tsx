@@ -783,18 +783,19 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
               </div>
               <Tag
                 color={
-                  questionStatsSource === 'amc_sqlite' ? 'success' : 'warning'
+                  questionStatsSource === 'amc_sqlite' ? 'success' : 'default'
                 }
               >
-                Source questions :{' '}
+                Analyse par question :{' '}
                 {questionStatsSource === 'amc_sqlite'
-                  ? 'AMC scoring.sqlite'
-                  : 'Indisponible'}
+                  ? 'disponible'
+                  : 'à venir'}
               </Tag>
               {questionStatsSource !== 'amc_sqlite' && (
                 <p className="m-0 text-slate-500">
-                  {questionStatsReason ||
-                    'Les statistiques détaillées par question ne sont pas disponibles.'}
+                  {questionStatsReason === 'missing_project_dir'
+                    ? 'Disponible après la compilation du projet AMC.'
+                    : 'Les statistiques détaillées par question ne sont pas encore disponibles.'}
                 </p>
               )}
             </div>

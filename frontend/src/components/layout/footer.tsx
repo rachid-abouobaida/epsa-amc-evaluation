@@ -24,6 +24,15 @@ export function AppFooter() {
           </span>
           <span aria-hidden>·</span>
           <span>{t('footer')}</span>
+          <span aria-hidden>·</span>
+          <a
+            href="https://www.auto-multiple-choice.net/"
+            target="_blank"
+            rel="noreferrer"
+            className="transition-colors hover:text-[var(--accent)]"
+          >
+            Propulsé par AMC (open source)
+          </a>
         </span>
 
         <span className="flex items-center gap-3">

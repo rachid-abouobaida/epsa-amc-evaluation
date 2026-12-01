@@ -156,7 +156,7 @@ export function ExamDetailContent({
             label: (
               <span className="flex items-center gap-1.5 px-2">
                 <QuestionCircleOutlined />
-                <span>Questions & RAG</span>
+                <span>Questions</span>
               </span>
             ),
             children: (

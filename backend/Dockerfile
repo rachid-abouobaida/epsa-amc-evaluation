@@ -73,6 +73,7 @@ COPY --from=deps /app/node_modules ./node_modules
 # Copy package manifest and application source
 COPY package.json ./
 COPY src ./src
+COPY scripts ./scripts
 
 # Development default (nodemon); production uses `command: npm start`
 CMD ["npm", "run", "dev"]

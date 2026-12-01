@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { requireUser } from '@/features/auth/rbac/require';
-import { ExamsListContent } from '@/features/exams/exams-list-content';
+import { DashboardContent } from '@/features/dashboard/dashboard-content';
 
 export const metadata: Metadata = {
   title: 'Tableau de bord — EVALIA EPSA',
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   await requireUser();
-  return <ExamsListContent />;
+  return <DashboardContent />;
 }

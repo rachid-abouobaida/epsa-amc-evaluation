@@ -403,7 +403,11 @@ export function QuestionsPanel({
   return (
     <>
       <div
-        className="grid min-h-0 grid-rows-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-3 overflow-hidden xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-1 xl:gap-4"
+        className={`grid min-h-0 gap-3 overflow-hidden xl:grid-rows-1 xl:gap-4 ${
+          activeProviderUnavailable
+            ? 'grid-rows-1'
+            : 'grid-rows-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:grid-cols-[minmax(0,1fr)_340px]'
+        }`}
         style={{ height: PANEL_HEIGHT }}
       >
         {/* ═══ Banque de questions ══════════════════════════════════════ */}
@@ -586,7 +590,8 @@ export function QuestionsPanel({
           </div>
         </section>
 
-        {/* ═══ Studio IA ═════════════════════════════════════════════════ */}
+        {!activeProviderUnavailable ? (
+          /* ═══ Studio IA ═════════════════════════════════════════════════ */
         <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-slate-50 to-white shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
           <div className="shrink-0 px-4 pt-3">
             <div className="mb-3 flex items-center gap-2">
@@ -849,6 +854,7 @@ export function QuestionsPanel({
             )}
           </div>
         </aside>
+        ) : null}
       </div>
 
       {/* Create / Edit Question Modal */}

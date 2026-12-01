@@ -17,7 +17,7 @@ export const FONT_FAMILY =
 
 /** Shell geometry, shared by sidebar, drawer and content offsets. */
 export const APP_HEADER_HEIGHT = 64;
-export const SIDEBAR_WIDTH = 248;
+export const SIDEBAR_WIDTH = 264;
 export const SIDEBAR_COLLAPSED_WIDTH = 80;
 /** Indentation of a nested menu level; keeps icons on the rail axis. */
 export const SIDEBAR_INLINE_INDENT = 24;
