@@ -1,0 +1,6 @@
+*/node_modules/*
+backend/package-lock.json
+frontend/package-lock.jsonfrontend/node_modules/
+frontend-gr/
+.next/
+.env

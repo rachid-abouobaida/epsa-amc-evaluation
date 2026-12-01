@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,loading,error,global-error,not-found,template,default,sitemap,robots,manifest,route}.{ts,tsx}",
+    "src/app/**/*.{ts,tsx}",
+    "src/libs/**/*.ts",
+    "src/hooks/**/*.ts",
+    "src/components/**/*.{ts,tsx}",
+    "src/features/**/*.{ts,tsx}",
+    "e2e/**/*.{ts,tsx}"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "config/**/*.ts", "e2e/**/*.{ts,tsx}"],
+  "ignoreDependencies": ["tailwindcss", "@commitlint/cli"],
+  "ignoreExportsUsedInFile": true
+}

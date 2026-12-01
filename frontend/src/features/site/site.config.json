@@ -1,0 +1,56 @@
+{
+  "appName": "EVALIA — EPSA Agadir",
+  "version": "2.0.0",
+  "tagline": "Plateforme d'Évaluation Automatisée & AMC",
+  "description": "Système d'Information, d'Évaluation et de Correction Automatisée des Examens — EPSA Agadir.",
+  "domain": "http://localhost:5173",
+  "supportEmail": "contact@epsa.ac.ma",
+  "apiPrefix": "/api/backend",
+  "languages": {
+    "supported": ["fr", "en", "ar"],
+    "default": "fr",
+    "locales": {
+      "fr": {
+        "code": "fr",
+        "name": "French",
+        "nativeName": "Français",
+        "tag": "fr-FR",
+        "direction": "ltr",
+        "flag": "🇲🇦",
+        "antdLocale": "fr_FR"
+      },
+      "en": {
+        "code": "en",
+        "name": "English",
+        "nativeName": "English",
+        "tag": "en-US",
+        "direction": "ltr",
+        "flag": "🇬🇧",
+        "antdLocale": "en_US"
+      },
+      "ar": {
+        "code": "ar",
+        "name": "Arabic",
+        "nativeName": "العربية",
+        "tag": "ar-MA",
+        "direction": "rtl",
+        "flag": "🇲🇦",
+        "antdLocale": "ar_EG"
+      }
+    }
+  },
+  "organization": {
+    "name": "École Polytechnique des Sciences Agronomiques d'Agadir (EPSA)",
+    "url": "https://epsa.ac.ma",
+    "logoText": "EVALIA EPSA"
+  },
+  "links": {
+    "documentation": "https://epsa.ac.ma",
+    "support": "mailto:contact@epsa.ac.ma",
+    "repository": "https://github.com/IAV/IAV-AMC"
+  },
+  "theme": {
+    "defaultAccent": "#15803d",
+    "defaultRadius": 10
+  }
+}

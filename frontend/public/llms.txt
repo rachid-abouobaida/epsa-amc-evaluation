@@ -1,0 +1,79 @@
+# Next-Starter — Enterprise admin starter kit
+
+> A production-ready admin console starter built with Next.js 16 (App Router), React 19, antd v6, Formily JSON-Schema forms, and cookie-based i18n (French default, English, Arabic RTL). Authentication is IdP-agnostic OIDC (Authorization Code + PKCE) — works with Zitadel, Keycloak, Authentik, etc. — with a sign-in demo mode for local development. Authorization is permission-based RBAC enforced server-side.
+
+---
+
+## 1. Project metadata & SEO tags
+
+- **Project name**: Next-Starter (configurable via `src/features/site/site.config.json`)
+- **Framework stack**: Next.js 16 (App Router), React 19, TypeScript
+- **UI & design**: antd v6 (CSS-in-JS tokens), Tailwind CSS v4, shared component library, light/dark theme, adjustable density and accent colour
+- **Forms**: Formily (`@formily/core|react|json-schema`) through the antd v6 adaptor — one JSON Schema drives create, edit and view screens
+- **Auth**: OIDC Authorization Code + PKCE via `jose` (discovery + JWKS); signed httpOnly session cookie; demo accounts for local dev
+- **i18n**: next-intl, cookie-based (no URL prefix), French default, English and Arabic (RTL)
+- **Data**: TanStack Query + a typed REST client; same-origin BFF proxy keeps access tokens server-side
+- **Tooling**: oxlint, oxfmt, knip, vitest (jsdom), Playwright, lefthook, commitlint, T3 Env
+- **Keywords**: Next.js 16, React 19, admin dashboard, antd v6, Formily, JSON-Schema forms, OIDC, PKCE, Zitadel, Keycloak, RBAC, permissions, next-intl, RTL, Arabic, French, TanStack Query, Tailwind v4, T3 Env, Vitest, Playwright, starter kit, enterprise template
+
+---
+
+## 2. Core resources
+
+- **Agentic browsing**: `/llms.txt` (this file)
+- **Health check**: `GET /api/health` returns `{ "status": "ok" }`
+- **Auth API**: `/api/auth/session` (current user), `/api/auth/oidc/callback` (OIDC redirect target)
+- **Backend proxy**: `/api/backend/**` — same-origin BFF that attaches the OIDC bearer server-side
+- **Documentation**: see the `docs/` folder in the repository
+
+---
+
+## 3. Key architectural pillars
+
+### A. Server-first authorization
+`src/features/auth/rbac/` defines the permission catalog, the role→permission table, `can()` and the server guards (`requireUser`, `requirePermission`, `requirePermissions`, `assertPermission`). Pages and route handlers call the guards; client components use `<Can>` / `useCan()` only for affordances. The client never tells the server who it is.
+
+### B. OIDC without lock-in
+`src/features/auth/oidc/` implements discovery, PKCE, token exchange and ID-token verification with `jose`. The session is a signed JWT in an httpOnly cookie (`src/features/auth/lib/session.ts`), so rendering a page never depends on the IdP being online. Refresh is intentionally not implemented — see `docs/authentication.md`.
+
+### C. Schema-driven forms
+`src/components/formily/` provides a component registry and a reusable `SchemaForm`. Feature schemas (e.g. `src/features/users/user-form-schema.ts`) are plain `ISchema` objects, and validation messages come from the message catalogs.
+
+### D. i18n with RTL
+The locale is a cookie resolved on the server (`src/features/i18n/request.ts`), so the first paint is already localised and there is no URL prefix to duplicate. Arabic sets `dir="rtl"` at the document level. Every UI string lives in all three catalogs (`messages/{fr,en,ar}.json`) with identical key trees.
+
+### E. Data layer
+`src/libs/api/` holds the typed `RestClient`, TanStack Query wrappers (`useApiQuery`/`useApiMutation`, `apiKeys`), the `ApiError` model and pluggable CRUD services (mock for demos, REST for real backends).
+
+---
+
+## 4. Project structure
+
+```
+src/app                # App Router routes: (public), (auth), (app), forbidden, api
+src/components         # shared UI: formily, crud, layout, shared, charts
+src/features/<feature> # colocated domain logic (auth, users, roles, audit, dashboard, i18n, navigation, settings, site, theme, ...)
+src/hooks              # generic hooks
+src/libs               # env, utils, query client, api, formatters
+messages/              # fr.json (source of truth), en.json, ar.json
+```
+
+---
+
+## 5. Commands
+
+```bash
+pnpm dev            # dev server on http://localhost:6767
+pnpm build          # production build
+pnpm run check      # typecheck + lint + knip + test
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+pnpm run e2e        # Playwright
+```
+
+---
+
+## 6. Environment
+
+`.env.example` is authoritative. Demo mode (`NEXT_PUBLIC_DEMO_MODE=true`) enables local email/password accounts seeded in `src/features/auth/demo/`. Point the app at an IdP with `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and a strong `OIDC_SESSION_SECRET`.

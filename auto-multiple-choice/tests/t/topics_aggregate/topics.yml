@@ -1,0 +1,74 @@
+---
+preferences:
+  odscolumns: level,value
+
+topics:
+  - id: ASs
+    name: A/sumscores
+    value: ratio
+    decimalsratio: 4
+    questions:
+      - A-*
+  - id: ASr
+    name: A/sumratios
+    value: ratio
+    decimalsratio: 4
+    aggregate: sumratios
+    questions:
+      - A-*
+  - id: AMs
+    name: A/maxscore
+    aggregate: maxscore
+    value: score
+    questions:
+      - A-*
+  - id: Ams
+    name: A/minscore
+    aggregate: minscore
+    value: score
+    questions:
+      - A-*
+  - id: AMr
+    name: A/maxratio
+    aggregate: maxratio
+    questions:
+      - A-*
+  - id: Amr
+    name: A/minratio
+    aggregate: minratio
+    questions:
+      - A-*
+  - id: c3
+    name: count 3
+    aggregate: count(3)
+    value: score
+    questions:
+      - A-1
+      - A-2
+      - B-1
+      - B-3
+  - id: c23
+    name: count between 2 and 3
+    aggregate: count(1.8,3.2)
+    value: ratio:pc
+    questions:
+      - A-1
+      - A-2
+      - B-1
+      - B-3
+  - id: respect
+    name: number of inconsistencies
+    aggregate: countwhy(E)
+    value: score
+    questions: "*"
+    levels:
+      - min: 1.5
+        code: 2+
+      - min: 0.5
+        code: 1
+      - code: 0
+  - id: eandp
+    name: number of not standard nor empty (here E and P)
+    aggregate: "countwhy(!0,V)"
+    value: score
+    questions: "*"

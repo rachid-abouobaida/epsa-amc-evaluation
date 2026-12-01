@@ -1,0 +1,184 @@
+{
+  "questions": [
+    {
+      "question_number": 1,
+      "wording": "ما الفائدة الرئيسية من الري بالتنقيط في منطقة محدودة الموارد المائية؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "إيصال الماء بالقرب من الجذور مع الحد من ضياعه بالتبخر", "is_correct": true },
+        { "answer_letter": "B", "wording": "إغراق سطح التربة كله باستمرار", "is_correct": false },
+        { "answer_letter": "C", "wording": "إلغاء الحاجة إلى مراقبة رطوبة التربة", "is_correct": false },
+        { "answer_letter": "D", "wording": "زيادة ملوحة التربة بشكل حتمي", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 2,
+      "wording": "ماذا تعني عادةً القيمة المرتفعة للموصلية الكهربائية لمياه الري؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "ارتفاع تركيز الأملاح الذائبة", "is_correct": true },
+        { "answer_letter": "B", "wording": "انعدام المعادن تماماً", "is_correct": false },
+        { "answer_letter": "C", "wording": "انخفاض درجة الحرارة بالضرورة", "is_correct": false },
+        { "answer_letter": "D", "wording": "ارتفاع كمية المادة العضوية الصلبة", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 3,
+      "wording": "ما الأثر المفيد الذي يمكن أن تحدثه المادة العضوية المتحللة جيداً في التربة الزراعية؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "تحسين بنية التربة وقدرتها على الاحتفاظ بالماء", "is_correct": true },
+        { "answer_letter": "B", "wording": "جعل جميع العناصر الغذائية غير متاحة للنبات", "is_correct": false },
+        { "answer_letter": "C", "wording": "منع النشاط الحيوي في التربة كلياً", "is_correct": false },
+        { "answer_letter": "D", "wording": "تعويض جميع حاجيات المحصول من الري", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 4,
+      "wording": "ما العَرَض الذي يرتبط غالباً بنقص الآزوت، وهو عنصر متحرك داخل النبات؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "اصفرار يبدأ غالباً في الأوراق الأقدم", "is_correct": true },
+        { "answer_letter": "B", "wording": "تلون الأزهار كلها بالأزرق فقط", "is_correct": false },
+        { "answer_letter": "C", "wording": "زيادة فورية في عدد الثمار", "is_correct": false },
+        { "answer_letter": "D", "wording": "اختفاء الجذور دون ظهور أي أعراض أخرى", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 5,
+      "wording": "ما الخطوة الأولى الأساسية في المكافحة المتكاملة لآفة زراعية؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "مراقبة المحصول وتحديد الآفة قبل اختيار طريقة التدخل", "is_correct": true },
+        { "answer_letter": "B", "wording": "استعمال المبيد نفسه كل أسبوع بشكل وقائي", "is_correct": false },
+        { "answer_letter": "C", "wording": "القضاء على جميع الحشرات بما فيها الحشرات النافعة", "is_correct": false },
+        { "answer_letter": "D", "wording": "رفع الجرعة دون الرجوع إلى تعليمات الاستعمال", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 6,
+      "wording": "لماذا يفيد تناوب المحاصيل في الضيعة الفلاحية؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "يساعد على كسر دورات بعض الآفات والأمراض وتنويع استهلاك العناصر الغذائية", "is_correct": true },
+        { "answer_letter": "B", "wording": "يضمن اختفاء جميع الأعشاب الضارة", "is_correct": false },
+        { "answer_letter": "C", "wording": "يعفي من إجراء أي تحليل للتربة", "is_correct": false },
+        { "answer_letter": "D", "wording": "يسمح بزراعة نوع واحد دون انقطاع", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 7,
+      "wording": "لماذا يُقاس الرقم الهيدروجيني للتربة قبل وضع برنامج التسميد؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "لأن الرقم الهيدروجيني يؤثر في توافر عدد من العناصر الغذائية للنبات", "is_correct": true },
+        { "answer_letter": "B", "wording": "لأنه يعطي مباشرةً المردودية المستقبلية للمحصول", "is_correct": false },
+        { "answer_letter": "C", "wording": "لأن القيمة نفسها تناسب دائماً جميع المحاصيل", "is_correct": false },
+        { "answer_letter": "D", "wording": "لأنه يعوض تحليل المادة العضوية في التربة", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 8,
+      "wording": "ماذا تعني استراتيجية الري الناقص المراقب في ظروف الجفاف؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "تقليص أو تعديل كميات الري في مراحل مختارة مع مراقبة أثر ذلك على المحصول", "is_correct": true },
+        { "answer_letter": "B", "wording": "إيقاف الري كلياً مهما كان نوع المحصول", "is_correct": false },
+        { "answer_letter": "C", "wording": "ري الأوراق عند منتصف النهار فقط", "is_correct": false },
+        { "answer_letter": "D", "wording": "زيادة كميات الماء دون تقدير حاجيات النبات", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 9,
+      "wording": "ما أحد التحديات البيئية المرتبطة بالحفاظ على غابات الأركان في منطقة سوس ماسة؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "المساهمة في حماية التربة وصون التنوع البيولوجي في وسط جاف", "is_correct": true },
+        { "answer_letter": "B", "wording": "تعويض جميع الزراعات الغذائية في المنطقة", "is_correct": false },
+        { "answer_letter": "C", "wording": "إلغاء الحاجة إلى تدبير الموارد المائية", "is_correct": false },
+        { "answer_letter": "D", "wording": "تحويل التربة إلى مناطق خالية من الغطاء النباتي", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 10,
+      "wording": "ما أهمية الحشرات الملقحة داخل البيوت المغطاة عندما يعتمد المحصول على التلقيح؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "المساعدة على نقل حبوب اللقاح وتكوين الثمار", "is_correct": true },
+        { "answer_letter": "B", "wording": "تعويض الماء والعناصر الغذائية", "is_correct": false },
+        { "answer_letter": "C", "wording": "القضاء تلقائياً على جميع مسببات الأمراض", "is_correct": false },
+        { "answer_letter": "D", "wording": "منع تهوية البيت المغطى", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 11,
+      "wording": "ما الهدف الأساسي من تغطية سطح التربة حول النباتات؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "الحد من التبخر وتقليل إنبات بعض الأعشاب الضارة", "is_correct": true },
+        { "answer_letter": "B", "wording": "زيادة الملوحة بشكل حتمي", "is_correct": false },
+        { "answer_letter": "C", "wording": "منع الجذور من امتصاص الماء", "is_correct": false },
+        { "answer_letter": "D", "wording": "تعويض جميع العمليات الزراعية", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 12,
+      "wording": "قبل إضافة السماد إلى قطعة زراعية، ما الإجراء الذي يساعد على تحديد جرعة مناسبة للحاجيات الفعلية؟",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "الجمع بين تحليل التربة وحاجيات المحصول ومرحلة نموه", "is_correct": true },
+        { "answer_letter": "B", "wording": "استعمال أكبر جرعة في ضيعة أخرى", "is_correct": false },
+        { "answer_letter": "C", "wording": "التسميد اعتماداً على لون الثمار فقط", "is_correct": false },
+        { "answer_letter": "D", "wording": "إضافة الكمية نفسها دون اعتبار لاختلاف القطع", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    }
+  ]
+}

@@ -1,0 +1,476 @@
+/* ===========================================================================
+   APPLICATION SHELL — the navigation rail.
+
+   Ported from the Next-Starter / ViteDash rail: a fixed-width rail whose every
+   icon sits on one axis (--rail-axis), identical whether the rail is 248px or
+   80px wide. Collapsing is clipping, not re-layout, so nothing snaps.
+
+   The rail is **always dark** (matching Next-Starter): it does not follow the
+   light/dark app theme and has no light variant. Everything it paints comes
+   from the --rail-* custom properties below.
+   =========================================================================== */
+
+:root {
+  --rail-axis: 40px;
+  --rail-inset: 24px; /* left inset for 32px chrome: 24 + 32/2 = 40 */
+  --rail-w: 248px;
+  --rail-bg: #101b34;
+  --rail-bg-elevated: #1b2a49;
+  --rail-line: rgba(255, 255, 255, 0.07);
+  --rail-line-strong: rgba(255, 255, 255, 0.1);
+  /* Rewritten by the theme provider whenever the accent colour changes, so the
+     rail follows the rest of the app. */
+  --rail-accent: #4f46e5;
+  --rail-selected-bg: rgba(79, 70, 229, 0.16);
+  --rail-text: #ffffff;
+  --rail-text-muted: rgba(255, 255, 255, 0.66);
+  --rail-text-dim: rgba(255, 255, 255, 0.45);
+  --rail-group: rgba(255, 255, 255, 0.45);
+  --rail-hover: rgba(255, 255, 255, 0.06);
+  --rail-focus: #8cc2ff;
+  --rail-ease: cubic-bezier(0.2, 0, 0, 1);
+  --rail-dur: 0.2s;
+}
+
+/* --- Rail container. Height lives here so the footer never slips under the
+   mobile browser chrome (100vh would). ------------------------------------- */
+.ant-layout-sider.app-sider {
+  overflow: hidden;
+  background: var(--rail-bg);
+  --rail-w: 248px;
+}
+
+.ant-layout-sider-collapsed.ant-layout-sider.app-sider {
+  --rail-w: 80px;
+}
+
+.app-sider__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Tablet overlay scrim: above the header, below the rail. */
+.app-sider__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba(0, 0, 0, 0.45);
+  animation: app-scrim-in 0.2s var(--rail-ease);
+}
+
+@keyframes app-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- Brand block. Padding and justification never change between states, so
+   the mark is immobile; only the wordmark fades. --------------------------- */
+.app-sider__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  flex-shrink: 0;
+  padding-inline: var(--rail-inset) 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--rail-text);
+}
+
+.app-sider__brand:hover {
+  color: var(--rail-text);
+}
+
+.app-sider__brand:focus-visible {
+  outline: 2px solid var(--rail-focus);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+.app-sider__brand [data-brand-name] {
+  transition: opacity 0.16s var(--rail-ease);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ant-layout-sider-collapsed .app-sider__brand [data-brand-name] {
+  opacity: 0;
+}
+
+/* --- Scroll region ------------------------------------------------------- */
+.app-sider__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-block: 8px 12px;
+}
+
+/* Pin the <ul> to the rail width. antd derives the collapsed icon centre from
+   the ul's own width, so letting a scrollbar shrink it would drag every icon
+   off-axis the moment the nav overflowed. ------------------------------------ */
+.app-sider__scroll > .app-nav {
+  width: var(--rail-w, 248px);
+}
+
+.app-sider__scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.app-sider__scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.app-sider__scroll::-webkit-scrollbar-thumb {
+  background: var(--rail-line-strong);
+  border-radius: 3px;
+}
+
+/* --- Menu chrome --------------------------------------------------------- */
+.app-nav.ant-menu {
+  background: transparent;
+  border-inline-end: 0;
+}
+
+.app-nav .ant-menu-title-content {
+  font-size: 13px;
+}
+.app-nav .ant-menu-submenu-title {
+  font-weight: 500;
+}
+.app-nav .ant-menu-sub .ant-menu-title-content {
+  font-weight: 400;
+}
+
+/* --- Section labels. Left edge 32px == the group icons' left edge, so they
+   head the icon column rather than introducing another axis. ---------------- */
+.app-nav.ant-menu .ant-menu-item-group-title {
+  height: 16px;
+  line-height: 16px;
+  padding: 0 16px 0 32px;
+  margin: 12px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--rail-group);
+}
+
+.app-nav > .ant-menu-item-group:first-of-type > .ant-menu-item-group-title {
+  margin-top: 4px;
+}
+
+/* antd only clips group titles when collapsed, so the word would sit truncated
+   in the 80px rail. Become a hairline on the axis instead. ------------------ */
+.app-nav.ant-menu-inline-collapsed .ant-menu-item-group-title {
+  height: 1px;
+  line-height: 0;
+  padding: 0;
+  margin: 12px 20px 11px;
+  text-indent: -999px;
+  overflow: hidden;
+  background: var(--rail-line-strong);
+}
+
+.app-nav.ant-menu-inline-collapsed
+  > .ant-menu-item-group:first-of-type
+  > .ant-menu-item-group-title {
+  display: none; /* no rule immediately under the brand block */
+}
+
+/* --- Item colours. Painted from the rail palette rather than antd's own
+   light/dark menu tokens, so the rail stays identical whatever app theme
+   (light or dark) is active. ------------------------------------------------ */
+.app-nav.ant-menu .ant-menu-item,
+.app-nav.ant-menu .ant-menu-submenu-title {
+  color: var(--rail-text-muted);
+}
+
+.app-nav.ant-menu .ant-menu-item:hover,
+.app-nav.ant-menu .ant-menu-submenu-title:hover {
+  color: var(--rail-text);
+  background-color: var(--rail-hover);
+}
+
+.app-nav.ant-menu .ant-menu-item-selected {
+  color: var(--rail-text);
+  background-color: var(--rail-selected-bg);
+}
+
+/* --- Icons. The hue arrives as a custom property set per section in JSX, so
+   hover/selected states can act on it; an inline `color` could not. --------- */
+.app-nav .ant-menu-item-icon,
+.app-nav .anticon,
+.app-flyout .ant-menu-item-icon,
+.app-flyout .anticon {
+  color: var(--nav-accent, currentColor);
+  transition:
+    filter 0.15s ease,
+    color 0.18s ease;
+}
+
+.app-nav .ant-menu-submenu-title:hover .anticon,
+.app-nav .ant-menu-item:hover .anticon {
+  filter: brightness(1.15);
+}
+
+/* --- Active indicator: 3px bar + tinted pill. --------------------------------- */
+.app-nav .ant-menu-item::before,
+.app-nav .ant-menu-submenu > .ant-menu-submenu-title::before,
+.app-flyout .ant-menu-item::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: var(--rail-accent);
+  transition: height 0.18s var(--rail-ease);
+  pointer-events: none;
+}
+
+.app-nav .ant-menu-item-selected::before,
+.app-flyout .ant-menu-item-selected::before {
+  height: 20px;
+}
+
+/* Expanded, the pill belongs to the leaf; a group is signalled on its title. */
+.app-nav:not(.ant-menu-inline-collapsed)
+  .app-nav__group--active
+  > .ant-menu-submenu-title,
+.app-nav:not(.ant-menu-inline-collapsed)
+  .ant-menu-submenu-selected
+  > .ant-menu-submenu-title {
+  font-weight: 600;
+  color: var(--rail-text);
+}
+
+/* Collapsed, the leaf is invisible, so the group takes the pill and the bar. */
+.app-nav.ant-menu-inline-collapsed
+  .app-nav__group--active
+  > .ant-menu-submenu-title,
+.app-nav.ant-menu-inline-collapsed
+  .ant-menu-submenu-selected
+  > .ant-menu-submenu-title {
+  background: var(--rail-selected-bg);
+  color: var(--rail-text);
+}
+
+.app-nav.ant-menu-inline-collapsed
+  .app-nav__group--active
+  > .ant-menu-submenu-title::before,
+.app-nav.ant-menu-inline-collapsed
+  .ant-menu-submenu-selected
+  > .ant-menu-submenu-title::before {
+  height: 20px;
+}
+
+/* --- Tree rail for open groups, sitting on the axis. ----------------------- */
+.app-nav .ant-menu-sub.ant-menu-inline {
+  position: relative;
+  background: transparent;
+}
+
+.app-nav .ant-menu-sub.ant-menu-inline::before {
+  content: '';
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: var(--rail-axis);
+  width: 1px;
+  background: var(--rail-line-strong);
+  pointer-events: none;
+}
+
+.app-nav .ant-menu-sub.ant-menu-inline .ant-menu-item {
+  color: var(--rail-text-muted);
+}
+.app-nav .ant-menu-sub.ant-menu-inline .ant-menu-item:hover,
+.app-nav .ant-menu-sub.ant-menu-inline .ant-menu-item-selected {
+  color: var(--rail-text);
+}
+
+/* --- Collapsed flyout. popupRender inserts a wrapper div, which defeats
+   antd's direct-child background selector, so the panel paints its own. ----- */
+.app-flyout .app-flyout__panel {
+  background: var(--rail-bg-elevated);
+  border: 1px solid var(--rail-line-strong);
+  border-radius: 10px;
+  padding: 6px;
+  min-width: 216px;
+  max-width: 320px;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+}
+
+.app-flyout .app-flyout__title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rail-group);
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rail-line);
+}
+
+.app-flyout .ant-menu.ant-menu-sub {
+  background: transparent;
+  box-shadow: none;
+  border-inline-end: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.app-flyout .ant-menu-item {
+  font-size: 13px;
+  color: var(--rail-text-muted);
+}
+.app-flyout .ant-menu-item:hover,
+.app-flyout .ant-menu-item-selected {
+  color: var(--rail-text);
+}
+
+/* --- Footer. Fixed 64px in both states, matching the brand block. ---------- */
+.app-sider__footer {
+  flex-shrink: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: var(--rail-inset) 16px;
+  border-top: 1px solid var(--rail-line);
+  overflow: hidden;
+}
+
+.app-sider__footer .ant-btn {
+  border-radius: 8px;
+}
+
+.app-sider__identity {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.app-sider__identity-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.app-sider__identity-name,
+.app-sider__identity-role {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-sider__identity-name {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--rail-text);
+}
+.app-sider__identity-role {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--rail-text-dim);
+}
+
+.app-sider__footer .app-sider__logout {
+  flex-shrink: 0;
+  --ant-btn-text-color: var(--rail-text-dim) !important;
+  --ant-btn-text-color-hover: var(--rail-text) !important;
+  --ant-btn-text-color-active: var(--rail-text) !important;
+}
+
+/* Collapsed, the avatar must sit on the axis like everything else. */
+.ant-layout-sider-collapsed .app-sider__identity {
+  flex: 0 0 auto;
+  width: 32px;
+}
+
+/* --- Focus rings (inset so they follow the item radius). ------------------- */
+.app-nav .ant-menu-item:has(:focus-visible),
+.app-nav .ant-menu-item:focus-visible,
+.app-nav .ant-menu-submenu-title:focus-visible,
+.app-flyout .ant-menu-item:has(:focus-visible),
+.app-flyout .ant-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--rail-focus);
+}
+
+.app-nav a:focus-visible,
+.app-flyout a:focus-visible {
+  outline: 2px solid var(--rail-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* --- Timing. One curve, one duration across the whole collapse gesture.
+   !important: antd's own item-padding transition is injected at runtime, i.e.
+   after this file, and would otherwise lag/overshoot the rail edge. --------- */
+.app-sider .ant-menu-item,
+.app-sider .ant-menu-submenu-title {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    padding var(--rail-dur) var(--rail-ease) !important;
+}
+
+/* --- Mobile drawer reuses the rail palette. -------------------------------- */
+.app-drawer .ant-drawer-body {
+  padding: 0;
+  background: var(--rail-bg);
+}
+.app-drawer .ant-drawer-header {
+  background: var(--rail-bg);
+  border-bottom: 0;
+  padding: 8px 12px;
+}
+.app-drawer .ant-drawer-close {
+  color: var(--rail-text-muted);
+}
+.app-drawer .ant-drawer-close:hover {
+  color: var(--rail-text);
+}
+
+/* ===========================================================================
+   RIGHT TO LEFT — only the genuinely physical values need mirroring.
+   =========================================================================== */
+
+[dir='rtl'] .app-nav .ant-menu-item::before,
+[dir='rtl'] .app-nav .ant-menu-submenu > .ant-menu-submenu-title::before,
+[dir='rtl'] .app-flyout .ant-menu-item::before {
+  border-radius: 3px 0 0 3px;
+}
+
+/* Must stay last: the timing rule above uses !important, and equal-specificity
+   !important declarations resolve by source order. */
+@media (prefers-reduced-motion: reduce) {
+  .app-sider *,
+  .app-sider *::before,
+  .app-sider *::after,
+  .app-flyout *,
+  .app-flyout *::before,
+  .app-flyout *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

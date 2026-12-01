@@ -1,0 +1,184 @@
+{
+  "questions": [
+    {
+      "question_number": 1,
+      "wording": "Quel est le principal intérêt de l'irrigation goutte-à-goutte dans une zone à ressources en eau limitées ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Apporter l'eau près des racines avec des pertes par évaporation réduites", "is_correct": true },
+        { "answer_letter": "B", "wording": "Saturer en permanence toute la surface du sol", "is_correct": false },
+        { "answer_letter": "C", "wording": "Supprimer le besoin de contrôler l'humidité du sol", "is_correct": false },
+        { "answer_letter": "D", "wording": "Augmenter systématiquement la salinité du sol", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 2,
+      "wording": "Une conductivité électrique élevée de l'eau d'irrigation indique généralement :",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Une forte concentration en sels dissous", "is_correct": true },
+        { "answer_letter": "B", "wording": "Une absence totale de minéraux", "is_correct": false },
+        { "answer_letter": "C", "wording": "Une température nécessairement trop basse", "is_correct": false },
+        { "answer_letter": "D", "wording": "Une teneur élevée en matière organique solide", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 3,
+      "wording": "Quel effet bénéfique la matière organique bien décomposée peut-elle avoir sur un sol agricole ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Améliorer la structure du sol et sa capacité de rétention en eau", "is_correct": true },
+        { "answer_letter": "B", "wording": "Rendre tous les éléments nutritifs indisponibles", "is_correct": false },
+        { "answer_letter": "C", "wording": "Empêcher toute activité biologique", "is_correct": false },
+        { "answer_letter": "D", "wording": "Remplacer l'ensemble des besoins en irrigation", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 4,
+      "wording": "Sur une culture, quel symptôme est souvent associé à une carence en azote, élément mobile dans la plante ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Un jaunissement qui commence généralement sur les feuilles les plus âgées", "is_correct": true },
+        { "answer_letter": "B", "wording": "Une coloration bleue uniforme des fleurs uniquement", "is_correct": false },
+        { "answer_letter": "C", "wording": "Une augmentation immédiate du nombre de fruits", "is_correct": false },
+        { "answer_letter": "D", "wording": "Une disparition des racines sans autre symptôme", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 5,
+      "wording": "Quelle est une première étape essentielle de la lutte intégrée contre un ravageur ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Observer la culture et identifier le ravageur avant de choisir une intervention", "is_correct": true },
+        { "answer_letter": "B", "wording": "Appliquer préventivement le même pesticide à chaque semaine", "is_correct": false },
+        { "answer_letter": "C", "wording": "Éliminer tous les insectes présents, y compris les auxiliaires", "is_correct": false },
+        { "answer_letter": "D", "wording": "Augmenter la dose sans tenir compte de l'étiquette", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 6,
+      "wording": "Pourquoi la rotation des cultures est-elle utile dans une exploitation agricole ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Elle peut rompre les cycles de certains ravageurs et maladies et diversifier les prélèvements nutritifs", "is_correct": true },
+        { "answer_letter": "B", "wording": "Elle garantit l'absence de toute mauvaise herbe", "is_correct": false },
+        { "answer_letter": "C", "wording": "Elle dispense de toute analyse de sol", "is_correct": false },
+        { "answer_letter": "D", "wording": "Elle permet de cultiver une seule espèce sans interruption", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 7,
+      "wording": "Pourquoi mesurer le pH d'un sol avant de raisonner la fertilisation ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Parce que le pH influence la disponibilité de plusieurs éléments nutritifs", "is_correct": true },
+        { "answer_letter": "B", "wording": "Parce que le pH donne directement le rendement futur", "is_correct": false },
+        { "answer_letter": "C", "wording": "Parce qu'un pH identique convient toujours à toutes les cultures", "is_correct": false },
+        { "answer_letter": "D", "wording": "Parce que le pH remplace l'analyse de la matière organique", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 8,
+      "wording": "En contexte de sécheresse, que signifie une stratégie d'irrigation déficitaire maîtrisée ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Réduire ou ajuster les apports à des stades choisis, en surveillant les effets sur la culture", "is_correct": true },
+        { "answer_letter": "B", "wording": "Arrêter toute irrigation, quelle que soit la culture", "is_correct": false },
+        { "answer_letter": "C", "wording": "Irriguer uniquement les feuilles à midi", "is_correct": false },
+        { "answer_letter": "D", "wording": "Augmenter les apports sans mesurer les besoins", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 9,
+      "wording": "Quel enjeu environnemental est associé à la préservation des arganeraies du Souss-Massa ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Contribuer à la protection des sols et à la conservation de la biodiversité dans un milieu aride", "is_correct": true },
+        { "answer_letter": "B", "wording": "Remplacer toutes les cultures vivrières de la région", "is_correct": false },
+        { "answer_letter": "C", "wording": "Supprimer la nécessité de gérer les ressources en eau", "is_correct": false },
+        { "answer_letter": "D", "wording": "Transformer les sols en zones sans végétation", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 10,
+      "wording": "Dans une culture sous serre, quel est l'intérêt des insectes pollinisateurs lorsque la culture en dépend ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Favoriser le transfert du pollen et la formation des fruits", "is_correct": true },
+        { "answer_letter": "B", "wording": "Remplacer l'eau et les éléments nutritifs", "is_correct": false },
+        { "answer_letter": "C", "wording": "Éliminer automatiquement tous les agents pathogènes", "is_correct": false },
+        { "answer_letter": "D", "wording": "Empêcher toute ventilation de la serre", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 11,
+      "wording": "Quel est l'objectif principal du paillage du sol au pied d'une culture ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Limiter l'évaporation et freiner la levée de certaines adventices", "is_correct": true },
+        { "answer_letter": "B", "wording": "Augmenter systématiquement la salinité", "is_correct": false },
+        { "answer_letter": "C", "wording": "Empêcher les racines d'absorber l'eau", "is_correct": false },
+        { "answer_letter": "D", "wording": "Remplacer toutes les opérations culturales", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    },
+    {
+      "question_number": 12,
+      "wording": "Avant d'apporter un engrais à une parcelle, quelle démarche aide le mieux à ajuster la dose aux besoins réels ?",
+      "question_type": "single",
+      "score_correct": 1,
+      "score_wrong": 0,
+      "score_empty": 0,
+      "answers": [
+        { "answer_letter": "A", "wording": "Combiner l'analyse du sol avec les besoins de la culture et son stade de développement", "is_correct": true },
+        { "answer_letter": "B", "wording": "Appliquer la dose maximale utilisée dans une autre exploitation", "is_correct": false },
+        { "answer_letter": "C", "wording": "Fertiliser uniquement selon la couleur des fruits", "is_correct": false },
+        { "answer_letter": "D", "wording": "Apporter la même quantité indépendamment de la parcelle", "is_correct": false }
+      ],
+      "answers_layout": "vertical"
+    }
+  ]
+}

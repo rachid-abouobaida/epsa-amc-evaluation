@@ -1,0 +1,167 @@
+services:
+  # ─── PostgreSQL + pgvector ─────────────────────────────────────────────────
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: amc_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-amc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amc_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-amc_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    networks:
+      - amc_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-amc} -d ${POSTGRES_DB:-amc_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis (BullMQ) ────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: amc_redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - amc_net
+
+  # ─── Backend Node.js + AMC (sans Ollama) ──────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: amc_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-amc}:${POSTGRES_PASSWORD:-amc_secret}@db:5432/${POSTGRES_DB:-amc_db}
+      JWT_SECRET: ${JWT_SECRET:-supersecretjwt}
+      AMC_PROJECTS_DIR: /amc-projects
+      AMC_SOURCE_DIR: /amc-source
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      SCANNER_IP: ${SCANNER_IP:-192.168.130.97}
+      SCANNER_FILES_DIR: /scanner-files
+      REDIS_URL: redis://redis:6379
+      AMC_ASYNC_BY_DEFAULT: "${AMC_ASYNC_BY_DEFAULT:-true}"
+      AMC_ASYNC_STEPS: "${AMC_ASYNC_STEPS:-prepare,print,analyse,note,associate,annotate,export}"
+      AMC_BATCH_SIZE: "${AMC_BATCH_SIZE:-50}"
+      AMC_SCAN_BATCH_SIZE: "${AMC_SCAN_BATCH_SIZE:-25}"
+      SCAN_VALIDATION_CONCURRENCY: "${SCAN_VALIDATION_CONCURRENCY:-2}"
+      AMC_STORAGE_ROOT: /storage/exams
+      PORTABLE_IMPORT_MAX_FILE_SIZE_MB: "${PORTABLE_IMPORT_MAX_FILE_SIZE_MB:-10240}"
+      PORTABLE_IMPORT_TMP_DIR: /amc-projects/_tmp/portable-imports
+    volumes:
+      # Hot-reload: mount source code
+      - ./backend/src:/app/src:delegated
+      - ./backend/package.json:/app/package.json:ro
+      # Persistent AMC project files
+      - amc_projects:/amc-projects
+      - amc_storage:/storage
+      # AMC source code (read-only inside container)
+      - ./auto-multiple-choice:/amc-source:ro
+      # Uploads IA (supports de cours)
+      - amc_uploads:/uploads
+      # Scanner output directory (configurable via SCANNER_HOST_DIR)
+      - ${SCANNER_HOST_DIR:-/home/develop/scanner}:/scanner-files
+    shm_size: "${AMC_BACKEND_SHM_SIZE:-2gb}"
+    tmpfs:
+      - /tmp:size=${AMC_BACKEND_TMPFS_SIZE:-2147483648}
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - amc_net
+
+  # ─── AMC Workers (BullMQ consumers) ────────────────────────────────────────
+  amc-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["npm", "run", "worker:amc"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-amc}:${POSTGRES_PASSWORD:-amc_secret}@db:5432/${POSTGRES_DB:-amc_db}
+      AMC_PROJECTS_DIR: /amc-projects
+      AMC_SOURCE_DIR: /amc-source
+      REDIS_URL: redis://redis:6379
+      AMC_BATCH_SIZE: "${AMC_BATCH_SIZE:-50}"
+      AMC_SCAN_BATCH_SIZE: "${AMC_SCAN_BATCH_SIZE:-25}"
+      AMC_STORAGE_ROOT: /storage/exams
+      AMC_STAGE_WORKER_CONCURRENCY: "${AMC_STAGE_WORKER_CONCURRENCY:-1}"
+      AMC_BATCH_WORKER_CONCURRENCY: "${AMC_BATCH_WORKER_CONCURRENCY:-1}"
+    volumes:
+      - ./backend/src:/app/src:delegated
+      - ./backend/package.json:/app/package.json:ro
+      - amc_projects:/amc-projects
+      - amc_storage:/storage
+      - ./auto-multiple-choice:/amc-source:ro
+      - amc_uploads:/uploads
+      - ${SCANNER_HOST_DIR:-/home/develop/scanner}:/scanner-files
+    shm_size: "${AMC_WORKER_SHM_SIZE:-4gb}"
+    tmpfs:
+      - /tmp:size=${AMC_WORKER_TMPFS_SIZE:-4294967296}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${AMC_WORKER_CPU_LIMIT:-4.0}"
+          memory: "${AMC_WORKER_MEM_LIMIT:-8g}"
+    networks:
+      - amc_net
+
+  # ─── Frontend Next.js 16 + Ant Design v6 ──────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: runner
+    container_name: amc_frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 6767
+      HOSTNAME: "0.0.0.0"
+      BACKEND_INTERNAL_URL: http://backend:4000/api
+      NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-http://localhost:6767}"
+      NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}"
+      NEXT_TELEMETRY_DISABLED: 1
+      SKIP_ENV_VALIDATION: "true"
+    ports:
+      - "${FRONTEND_PORT:-6767}:6767"
+    depends_on:
+      - backend
+    networks:
+      - amc_net
+
+volumes:
+  postgres_data:
+  amc_projects:
+  amc_uploads:
+  amc_storage:
+
+networks:
+  amc_net:
+    driver: bridge

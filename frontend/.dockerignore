@@ -1,0 +1,16 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+.git
+.github
+.env
+.env.local
+.env.*.local
+*.log
+Dockerfile
+.dockerignore
+docker-compose.yml
+docs
+e2e
