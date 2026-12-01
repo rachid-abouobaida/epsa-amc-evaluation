@@ -115,10 +115,10 @@ async function buildPrintableStudentsPdf({ examId, examRow, students, assocKey, 
 
 \\begin{longtable}{|>{\\centering\\arraybackslash}p{1.0cm}|p{4.3cm}|p{4.3cm}|p{4.1cm}|p{4.2cm}|}
 \\hline
-\\textbf{N\\textdegree} & \\textbf{Nom} & \\textbf{Prénom} & \\textbf{Matricule} & \\textbf{Signature} \\\\ \\hline
+\\textbf{N\\textdegree} & \\textbf{Nom} & \\textbf{Prénom} & \\textbf{Num d’ordre} & \\textbf{Signature} \\\\ \\hline
 \\endfirsthead
 \\hline
-\\textbf{N\\textdegree} & \\textbf{Nom} & \\textbf{Prénom} & \\textbf{Matricule} & \\textbf{Signature} \\\\ \\hline
+\\textbf{N\\textdegree} & \\textbf{Nom} & \\textbf{Prénom} & \\textbf{Num d’ordre} & \\textbf{Signature} \\\\ \\hline
 \\endhead
 ${rowsTex}
 \\end{longtable}
@@ -145,7 +145,7 @@ router.post('/upload/:examId', upload.single('file'), async (req, res) => {
 
   if (!req.file) return res.status(400).json({ error: 'No CSV file uploaded' });
 
-  // Parse CSV – expected columns: nom, prenom, matricule  (case-insensitive)
+  // Parse CSV – expected columns: nom, prenom, num_ordre  (case-insensitive)
   const records = parse(req.file.buffer.toString('utf-8'), {
     columns: true,
     skip_empty_lines: true,
@@ -157,7 +157,7 @@ router.post('/upload/:examId', upload.single('file'), async (req, res) => {
   // Determine association key: sent by client or auto-detect from CSV headers
   const rawHeaders = Object.keys(records[0])
   const assocKey = req.body.assocKey ||
-    rawHeaders.find(h => /matricule|code_massar|code_id|identifiant/i.test(h) && !/nom|prenom|name/i.test(h)) ||
+    rawHeaders.find(h => /matricule|num_ordre|numero_ordre|numéro_ordre|ordre|code_massar|code_id|identifiant/i.test(h) && !/nom|prenom|name/i.test(h)) ||
     rawHeaders[rawHeaders.length - 1];
 
   const sortColumn = req.body.sortColumn || assocKey;
@@ -186,9 +186,11 @@ router.post('/upload/:examId', upload.single('file'), async (req, res) => {
       const row = normalise(raw);
       const last_name   = row.nom   || row.last_name  || row.lastname  || '';
       const first_name  = row.prenom|| row.first_name || row.firstname || '';
-      const matricule   = row.matricule || row.code_massar || row.code || '';
+      const rawMatricule = row.matricule || row.num_ordre || row.numero_ordre || row['numéro_ordre'] || row.ordre || row.code_massar || row.code || '';
       // Value of the chosen association key column (may differ from matricule)
-      const assoc_code  = row[assocKeyNorm] || matricule || '';
+      const assoc_code  = row[assocKeyNorm] || rawMatricule || '';
+      // Num d'ordre becomes the stored identifier when no historic matricule exists.
+      const matricule   = rawMatricule || assoc_code;
       const sort_value  = row[sortColumnNorm] || '';
       const sort_order_index = rowIndex + 1;
 
@@ -248,7 +250,7 @@ router.get('/export/:examId', async (req, res) => {
 
   if (format === 'csv') {
     const lines = [
-      ['numero', 'nom', 'prenom', 'matricule', assocKey].join(','),
+      ['numero', 'nom', 'prenom', 'num_ordre', assocKey].join(','),
       ...students.map((s, i) => ([
         csvCell(i + 1),
         csvCell(s.last_name || ''),

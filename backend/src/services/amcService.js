@@ -254,7 +254,7 @@ function formatNamedCandidateDisplay(student) {
   const prenom = (student?.first_name || '').replace(/,/g, ' ').trim()
   const matricule = (student?.matricule || '').replace(/,/g, ' ').trim()
   const fullName = [nom, prenom].filter(Boolean).join(' ').trim()
-  return `${fullName}${fullName ? ' ' : ''}Mle: ${matricule}/GR`
+  return `${fullName}${fullName ? ' ' : ''}Num d’ordre: ${matricule}/GR`
 }
 
 // ─── Generate students CSV from DB ────────────────────────────────────────────
