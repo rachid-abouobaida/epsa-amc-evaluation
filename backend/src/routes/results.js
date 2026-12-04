@@ -111,7 +111,7 @@ function namedDisplay(lastName, firstName, matricule) {
   const prenom = String(firstName || '').trim();
   const mat = String(matricule || '').trim();
   const fullName = [nom, prenom].filter(Boolean).join(' ').trim();
-  return `${fullName}${fullName ? ' ' : ''}Num d’ordre: ${mat}/GR`;
+  return `${fullName}${fullName ? ' ' : ''}Num d’ordre: ${mat}`;
 }
 
 function extractMatriculeFromAssoc(value) {
