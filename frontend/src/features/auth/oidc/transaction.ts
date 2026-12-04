@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { SignJWT, jwtVerify } from 'jose';
-import { env } from '@/libs/env';
+import { sessionSecret } from '../lib/session';
 import type { PkcePair } from './pkce';
 
 /**
@@ -35,7 +35,7 @@ export async function createTransactionToken(
     .setIssuedAt()
     .setAudience('oidc-callback')
     .setExpirationTime(`${TRANSACTION_TTL_SECONDS}s`)
-    .sign(new TextEncoder().encode(env.OIDC_SESSION_SECRET));
+    .sign(sessionSecret());
 }
 
 export async function verifyTransactionToken(
@@ -45,7 +45,7 @@ export async function verifyTransactionToken(
   try {
     const { payload } = await jwtVerify(
       token,
-      new TextEncoder().encode(env.OIDC_SESSION_SECRET),
+      sessionSecret(),
       {
         issuer: TRANSACTION_ISSUER,
         audience: 'oidc-callback',

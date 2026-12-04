@@ -47,7 +47,20 @@ export interface SessionClaims {
 }
 
 export function sessionSecret(): Uint8Array {
-  return new TextEncoder().encode(env.OIDC_SESSION_SECRET);
+  const secret =
+    env.OIDC_SESSION_SECRET ??
+    process.env.OIDC_SESSION_SECRET ??
+    (process.env.NODE_ENV === 'production'
+      ? undefined
+      : 'next-starter-development-session-secret-0000');
+
+  if (!secret) {
+    throw new Error(
+      '[auth] OIDC_SESSION_SECRET must be set in production (at least 32 characters).',
+    );
+  }
+
+  return new TextEncoder().encode(secret);
 }
 
 export function sessionMaxAgeSeconds(

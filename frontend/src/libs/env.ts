@@ -64,7 +64,15 @@ export const env = createEnv({
       .string()
       .min(32)
       .optional()
-      .transform((value) => value ?? DEV_SESSION_SECRET),
+      .transform((value) => {
+        if (value) return value;
+        if (process.env.NODE_ENV === 'production') {
+          throw new Error(
+            'OIDC_SESSION_SECRET is required in production (at least 32 characters).',
+          );
+        }
+        return DEV_SESSION_SECRET;
+      }),
     OIDC_SESSION_MAX_AGE_DAYS: positiveIntFromString,
 
     /* --- Authorization --- */
@@ -82,7 +90,7 @@ export const env = createEnv({
   },
   // `next build` and unit tests should not require a full environment.
   skipValidation:
-    !!process.env.SKIP_ENV_VALIDATION ||
+    process.env.SKIP_ENV_VALIDATION === 'true' ||
     !!process.env.CI ||
     process.env.npm_lifecycle_event === 'lint',
   emptyStringAsUndefined: true,

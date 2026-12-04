@@ -179,8 +179,9 @@ services:
       BACKEND_INTERNAL_URL: http://backend:4000/api
       NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-http://localhost:6767}"
       NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}"
+      OIDC_SESSION_SECRET: ${OIDC_SESSION_SECRET:-next-starter-development-session-secret-0000}
       NEXT_TELEMETRY_DISABLED: 1
-      SKIP_ENV_VALIDATION: "true"
+      SKIP_ENV_VALIDATION: "false"
     ports:
       - "${FRONTEND_PORT:-6767}:6767"
     depends_on:
