@@ -62,8 +62,8 @@ conserve les autres données. Les examens de démonstration sont :
 Pour produire un vrai projet AMC compilé, imprimé, scanné, corrigé et annoté :
 
 ```bash
-# Dans le conteneur backend ou amc-worker, après npm run seed:demo
-node scripts/build-demo-concours.js
+# Après npm run seed:demo, dans le conteneur amc-worker (3 Go de RAM)
+docker compose -f docker-compose.prod.yml exec amc-worker npm run build:demo-concours
 ```
 
 Le script exécute le circuit complet avec les binaires `auto-multiple-choice`
@@ -72,7 +72,8 @@ réels : préparation LaTeX, génération des 100 copies nominatives, scans simu
 exports ODS/CSV. Il est rejouable et peut reprendre à l'étape scans :
 
 ```bash
-DEMO_CONCOURS_SKIP_BUILD=1 node scripts/build-demo-concours.js
+docker compose -f docker-compose.prod.yml exec -e DEMO_CONCOURS_SKIP_BUILD=1 \
+  amc-worker npm run build:demo-concours
 ```
 
 Résultat attendu : 100 copies notées, moyenne autour de 11/20, 400 pages

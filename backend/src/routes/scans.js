@@ -428,13 +428,18 @@ router.get('/preview/:scanId', async (req, res) => {
 // ── GET /api/scans/:examId ────────────────────────────────────────────────────
 router.get('/:examId', async (req, res) => {
   const r = await pool.query(
-    `SELECT id, exam_id, filename, upload_path, uploaded_at,
+    `SELECT id, exam_id, filename, upload_path, uploaded_at, processed,
             validation_status, validation_score,
             validation_issues, validation_details
      FROM scans WHERE exam_id=$1 ORDER BY uploaded_at DESC`,
     [req.params.examId]
   );
-  res.json(r.rows);
+  res.json(
+    r.rows.map((row) => ({
+      ...row,
+      status: row.processed ? 'analyzed' : 'pending',
+    }))
+  );
 });
 
 // ── DELETE /api/scans/:scanId ─────────────────────────────────────────────────
