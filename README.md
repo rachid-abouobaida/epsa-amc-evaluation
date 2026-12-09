@@ -34,6 +34,28 @@ Puis ouvrir :
 - **Frontend** → http://localhost:6767
 - **API** → http://localhost:4000/api/health
 
+### Données de démonstration
+
+Le jeu de démonstration contient 5 examens cohérents (sujets, candidats,
+questions et résultats) couvrant le cycle brouillon → imprimé → corrigé →
+exporté :
+
+```bash
+# Développement
+docker compose exec backend npm run seed:demo
+
+# Production
+docker compose -f docker-compose.prod.yml exec backend npm run seed:demo
+```
+
+Le script recrée uniquement les examens de démonstration (mêmes titres) et
+conserve les autres données. Les examens de démonstration sont :
+- Concours blanc – Mathématiques (corrigé, résultats)
+- Évaluation – Biologie cellulaire (exporté, résultats)
+- Test de positionnement – Français (imprimé, 4 questions)
+- Examen AMC – Informatique (brouillon, 4 questions)
+- Contrôle Continu — Productions Végétales & Écologie (imprimé, 18 candidats, 2 questions)
+
 ### Version minimaliste (sans Ollama)
 
 Pour démarrer une version portable/minimaliste sans le service `ollama` :

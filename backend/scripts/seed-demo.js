@@ -10,6 +10,7 @@ const DEMO_TITLES = [
   'Évaluation – Biologie cellulaire',
   'Test de positionnement – Français',
   'Examen AMC – Informatique',
+  'Contrôle Continu — Productions Végétales & Écologie',
 ];
 
 const STUDENTS = [
@@ -21,6 +22,27 @@ const STUDENTS = [
   ['Idrissi', 'Khadija', 'EPSA-2026-006'],
   ['Tazi', 'Youssef', 'EPSA-2026-007'],
   ['Berrada', 'Amina', 'EPSA-2026-008'],
+];
+
+const STUDENTS_CONTROLE = [
+  ['EL FASSI', 'Ahmed', '10001'],
+  ['BENALI', 'Youssef', '10002'],
+  ['LAKHDAR', 'Karim', '10003'],
+  ['AMRANI', 'Mehdi', '10004'],
+  ['EL MANSOURI', 'Omar', '10005'],
+  ['BERRADA', 'Hicham', '10006'],
+  ['TAHIRI', 'Adil', '10007'],
+  ['ZIANI', 'Mustapha', '10008'],
+  ['CHERKAOUI', 'Said', '10009'],
+  ['EL IDRISSI', 'Imane', '10010'],
+  ['BENJELLOUN', 'Salma', '10011'],
+  ['KETTANI', 'Hamza', '10012'],
+  ['SOUFIANE', 'Anas', '10013'],
+  ['NAJMI', 'Yassine', '10014'],
+  ['EL ALAOUI', 'Mohamed', '10015'],
+  ['HAFIDI', 'Ayoub', '10016'],
+  ['DAOUDI', 'Othmane', '10017'],
+  ['EL GHAZI', 'Samir', '10018'],
 ];
 
 const QUESTIONS = {
@@ -91,6 +113,102 @@ const QUESTIONS = {
       ],
     },
   ],
+  'Test de positionnement – Français': [
+    {
+      wording: 'Quel est le synonyme de « rapide » ?',
+      answers: [
+        ['A', 'Véloce', true],
+        ['B', 'Lent', false],
+        ['C', 'Lourd', false],
+        ['D', 'Fragile', false],
+      ],
+    },
+    {
+      wording: 'Quelle phrase est correctement accentuée ?',
+      answers: [
+        ['A', 'Ça va ?', true],
+        ['B', 'Ca va ?', false],
+        ['C', 'Cà va ?', false],
+        ['D', 'Çà va ?', false],
+      ],
+    },
+    {
+      wording: 'Lequel de ces mots est un adverbe ?',
+      answers: [
+        ['A', 'Rapidement', true],
+        ['B', 'Rapide', false],
+        ['C', 'Rapidité', false],
+        ['D', 'Rapider', false],
+      ],
+    },
+    {
+      wording: 'Dans « Les candidats ont été convoqués », quel est le temps verbal ?',
+      answers: [
+        ['A', 'Passé composé', true],
+        ['B', 'Présent', false],
+        ['C', 'Futur simple', false],
+        ['D', 'Imparfait', false],
+      ],
+    },
+  ],
+  'Examen AMC – Informatique': [
+    {
+      wording: 'Que signifie CPU ?',
+      answers: [
+        ['A', 'Central Processing Unit', true],
+        ['B', 'Computer Personal Unit', false],
+        ['C', 'Central Program Utility', false],
+        ['D', 'Control Processing User', false],
+      ],
+    },
+    {
+      wording: 'Quelle structure de données fonctionne en LIFO ?',
+      answers: [
+        ['A', 'Pile', true],
+        ['B', 'File', false],
+        ['C', 'Arbre', false],
+        ['D', 'Graphe', false],
+      ],
+    },
+    {
+      wording: 'Quel langage est interprété par un navigateur ?',
+      answers: [
+        ['A', 'JavaScript', true],
+        ['B', 'C', false],
+        ['C', 'Java', false],
+        ['D', 'Python', false],
+      ],
+    },
+    {
+      wording: 'Que fait une instruction if ?',
+      answers: [
+        ['A', 'Exécute un bloc selon une condition', true],
+        ['B', 'Répète un bloc à l’infini', false],
+        ['C', 'Déclare une constante', false],
+        ['D', 'Compile le programme', false],
+      ],
+    },
+  ],
+  'Contrôle Continu — Productions Végétales & Écologie': [
+    {
+      wording: 'Quel est le rôle principal de la matière organique dans un sol agricole ?',
+      answers: [
+        ['A', 'Améliorer la structure du sol et contribuer à sa fertilité', true],
+        ['B', 'Remplacer totalement les besoins en irrigation', false],
+        ['C', 'Empêcher toute activité des micro-organismes du sol', false],
+        ['D', 'Augmenter uniquement la salinité du sol', false],
+      ],
+    },
+    {
+      wording: 'Quel indicateur mesure le mieux l’activité biologique d’un sol ?',
+      answers: [
+        ['A', 'La respiration du sol', true],
+        ['B', 'La couleur des feuilles', false],
+        ['C', 'La hauteur des plants', false],
+        ['D', 'La densité du sable', false],
+      ],
+    },
+  ],
 };
 
 async function main() {
@@ -115,6 +233,7 @@ async function main() {
     ['Biologie'],
     ['Français'],
     ['Informatique'],
+    ['Agronomie Appliquée'],
   ]) {
     const res = await client.query(
       `INSERT INTO subjects(name) VALUES($1)
@@ -166,6 +285,15 @@ async function main() {
       duration: 60,
       created: '2026-12-01T09:00:00Z',
     },
+    {
+      title: 'Contrôle Continu — Productions Végétales & Écologie',
+      subject: 'Agronomie Appliquée',
+      status: 'printed',
+      date: '2026-12-08',
+      duration: 90,
+      created: '2026-12-01T09:00:00Z',
+      students: STUDENTS_CONTROLE,
+    },
   ];
 
   for (const exam of exams) {
@@ -187,7 +315,7 @@ async function main() {
     );
     const examId = examRes.rows[0].id;
 
-    for (const [lastName, firstName, matricule] of STUDENTS) {
+    for (const [lastName, firstName, matricule] of exam.students ?? STUDENTS) {
       await client.query(
         `INSERT INTO students(exam_id, last_name, first_name, matricule)
          VALUES($1,$2,$3,$4)`,

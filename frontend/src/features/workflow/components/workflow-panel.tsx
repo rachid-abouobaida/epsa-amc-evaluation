@@ -171,11 +171,21 @@ export function WorkflowPanel({
     null,
   );
   // Step 3: Correction pipeline state
+  const initialCorrectionDone =
+    examStatus === 'corrected' || examStatus === 'exported';
   const [correcting, setCorrecting] = useState(false);
-  const [correctionDone, setCorrectionDone] = useState(false);
+  const [correctionDone, setCorrectionDone] = useState(initialCorrectionDone);
   const [correctionError, setCorrectionError] = useState<string | null>(null);
-  const [correctionSteps, setCorrectionSteps] =
-    useState<CorrectionStepState[]>(createCorrectionSteps);
+  const [correctionSteps, setCorrectionSteps] = useState<CorrectionStepState[]>(
+    () =>
+      initialCorrectionDone
+        ? createCorrectionSteps().map((step) => ({
+            ...step,
+            status: 'done' as const,
+            detail: 'Terminé',
+          }))
+        : createCorrectionSteps(),
+  );
   const [previewFile, setPreviewFile] = useState<any | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
@@ -208,6 +218,19 @@ export function WorkflowPanel({
     }
     wasActive.current = true;
   }, [examStatus, isActive]);
+
+  useEffect(() => {
+    if (examStatus === 'corrected' || examStatus === 'exported') {
+      setCorrectionDone(true);
+      setCorrectionSteps(
+        createCorrectionSteps().map((step) => ({
+          ...step,
+          status: 'done' as const,
+          detail: 'Terminé',
+        })),
+      );
+    }
+  }, [examStatus]);
 
   useEffect(
     () => () => {
