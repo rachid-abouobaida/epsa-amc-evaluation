@@ -11,6 +11,7 @@ const DEMO_TITLES = [
   'Test de positionnement – Français',
   'Examen AMC – Informatique',
   'Contrôle Continu — Productions Végétales & Écologie',
+  'Concours d’entrée EPSA 2026 — Épreuve de Mathématiques',
 ];
 
 const STUDENTS = [
@@ -43,6 +44,44 @@ const STUDENTS_CONTROLE = [
   ['HAFIDI', 'Ayoub', '10016'],
   ['DAOUDI', 'Othmane', '10017'],
   ['EL GHAZI', 'Samir', '10018'],
+];
+
+const CONCOURS_NOMS = [
+  'ALAOUI', 'AMRANI', 'BENANI', 'BENJELLOUN', 'BENNANI',
+  'BERRADA', 'BOUAZZA', 'CHERKAOUI', 'DAOUDI', 'EL AMRANI',
+  'EL FASSI', 'EL IDRISSI', 'EL MANSOURI', 'EL OUALI', 'HAFIDI',
+  'IDRISSI', 'KETTANI', 'LAKHDAR', 'MANSOURI', 'NAJMI',
+  'OUAZZANI', 'SAIDI', 'TAHIRI', 'ZAHRAOUI', 'ZIANI',
+];
+const CONCOURS_PRENOMS = ['Yassine', 'Salma', 'Omar', 'Noura'];
+
+const STUDENTS_CONCOURS = Array.from({ length: 100 }, (_, i) => [
+  CONCOURS_NOMS[i % CONCOURS_NOMS.length],
+  CONCOURS_PRENOMS[Math.floor(i / CONCOURS_NOMS.length)],
+  `EPSA-2026-${String(i + 1).padStart(3, '0')}`,
+]);
+
+const QUESTIONS_CONCOURS = [
+  ['Quelle est la dérivée de f(x) = x³ ?', ['3x²', true], ['x²', false], ['3x', false], ['x⁴/4', false]],
+  ['La limite de (sin x)/x lorsque x tend vers 0 vaut :', ['1', true], ['0', false], ['∞', false], ['Non définie', false]],
+  ['Une primitive de cos x est :', ['sin x', true], ['-sin x', false], ['cos x', false], ['tan x', false]],
+  ['La somme des angles d’un triangle vaut :', ['180°', true], ['90°', false], ['270°', false], ['360°', false]],
+  ['Quelle est la dérivée de f(x) = ln x sur ]0, +∞[ ?', ['1/x', true], ['ln x', false], ['x', false], ['-1/x²', false]],
+  ['Que vaut e⁰ ?', ['1', true], ['0', false], ['e', false], ['Indéfini', false]],
+  ['Les solutions de x² − 5x + 6 = 0 sont :', ['2 et 3', true], ['−2 et −3', false], ['1 et 6', false], ['−1 et −6', false]],
+  ['Pour tout réel x, sin²x + cos²x vaut :', ['1', true], ['0', false], ['2', false], ['sin 2x', false]],
+  ['Quelle est la dérivée de f(x) = exp(2x) ?', ['2·exp(2x)', true], ['exp(2x)', false], ['2x·exp(2x)', false], ['exp(x)', false]],
+  ['L’intégrale de 0 à 1 de x dx vaut :', ['1/2', true], ['1', false], ['0', false], ['2', false]],
+  ['Si f(x) = x², alors f′(3) vaut :', ['6', true], ['9', false], ['3', false], ['12', false]],
+  ['log₁₀(1000) vaut :', ['3', true], ['2', false], ['10', false], ['100', false]],
+  ['La suite uₙ = 2n + 1. Que vaut u₅ ?', ['11', true], ['10', false], ['9', false], ['13', false]],
+  ['La probabilité d’obtenir un 6 avec un dé équilibré est :', ['1/6', true], ['1/2', false], ['1/3', false], ['6', false]],
+  ['Combien de façons de choisir 2 éléments parmi 5 ?', ['10', true], ['20', false], ['5', false], ['25', false]],
+  ['L’équation 2ˣ = 8 admet pour solution :', ['x = 3', true], ['x = 2', false], ['x = 4', false], ['x = 8', false]],
+  ['L’aire d’un cercle de rayon 2 vaut :', ['4π', true], ['2π', false], ['π', false], ['8π', false]],
+  ['Que vaut cos(0) ?', ['1', true], ['0', false], ['−1', false], ['π', false]],
+  ['Quelle est la dérivée de f(x) = 1/x ?', ['−1/x²', true], ['1/x²', false], ['ln x', false], ['−1/x', false]],
+  ['La limite de (1 + 1/n)ⁿ quand n tend vers +∞ vaut :', ['e', true], ['1', false], ['0', false], ['+∞', false]],
 ];
 
 const QUESTIONS = {
@@ -208,7 +247,16 @@ const QUESTIONS = {
         ['D', 'La densité du sable', false],
       ],
     },
-  ],
+  ],  'Concours d’entrée EPSA 2026 — Épreuve de Mathématiques': QUESTIONS_CONCOURS.map(
+    ([wording, ...answers]) => ({
+      wording,
+      answers: answers.map(([text, correct], index) => [
+        String.fromCharCode(65 + index),
+        text,
+        correct,
+      ]),
+    }),
+  ),
 };
 
 async function main() {
@@ -294,6 +342,15 @@ async function main() {
       created: '2026-12-01T09:00:00Z',
       students: STUDENTS_CONTROLE,
     },
+    {
+      title: 'Concours d’entrée EPSA 2026 — Épreuve de Mathématiques',
+      subject: 'Mathématiques',
+      status: 'draft',
+      date: '2026-12-14',
+      duration: 120,
+      created: '2026-12-01T09:00:00Z',
+      students: STUDENTS_CONCOURS,
+    },
   ];
 
   for (const exam of exams) {
@@ -333,11 +390,17 @@ async function main() {
          RETURNING id`,
         [examId, index + 1, question.wording],
       );
-      for (const [letter, wording, correct] of question.answers) {
+      // Répartit la bonne réponse sur A/B/C/D selon la position de la question
+      // pour éviter qu'elle soit toujours le premier choix.
+      const orderedAnswers = question.answers.map(
+        (_, answerIndex) =>
+          question.answers[(answerIndex + index) % question.answers.length],
+      );
+      for (const [answerIndex, [, wording, correct]] of orderedAnswers.entries()) {
         await client.query(
           `INSERT INTO answers(question_id, answer_letter, wording, is_correct)
            VALUES($1,$2,$3,$4)`,
-          [qRes.rows[0].id, letter, wording, correct],
+          [qRes.rows[0].id, String.fromCharCode(65 + answerIndex), wording, correct],
         );
       }
     }

@@ -437,6 +437,17 @@ except Exception as e:
       return [];
     }
 
+    // Copies annotées réellement générées par AMC (fichier <ID>-<copie>.pdf).
+    const annotatedDir = path.join(projectDir, 'annotated');
+    const annotatedCopies = new Set();
+    if (fs.existsSync(annotatedDir)) {
+      for (const file of fs.readdirSync(annotatedDir)) {
+        if (file === 'all_corrected.pdf') continue;
+        const match = /-(\d+)\.pdf$/i.exec(file);
+        if (match) annotatedCopies.add(Number(match[1]));
+      }
+    }
+
     const sR = await pool.query(
       `SELECT id, last_name, first_name, matricule
        FROM students
@@ -496,6 +507,9 @@ except Exception as e:
         first_name: student?.first_name || null,
         score_20: maxScore > 0 ? (totalScore / maxScore) * 20 : totalScore,
         pct: maxScore > 0 ? (totalScore / maxScore) * 100 : null,
+        annotated_pdf: annotatedCopies.has(Number(m.student))
+          ? `/api/backend/amc/${examId}/download-corrected/${m.student}`
+          : null,
       };
     });
 

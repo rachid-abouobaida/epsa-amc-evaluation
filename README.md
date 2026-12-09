@@ -36,7 +36,7 @@ Puis ouvrir :
 
 ### Données de démonstration
 
-Le jeu de démonstration contient 5 examens cohérents (sujets, candidats,
+Le jeu de démonstration contient 6 examens cohérents (sujets, candidats,
 questions et résultats) couvrant le cycle brouillon → imprimé → corrigé →
 exporté :
 
@@ -55,6 +55,28 @@ conserve les autres données. Les examens de démonstration sont :
 - Test de positionnement – Français (imprimé, 4 questions)
 - Examen AMC – Informatique (brouillon, 4 questions)
 - Contrôle Continu — Productions Végétales & Écologie (imprimé, 18 candidats, 2 questions)
+- Concours d’entrée EPSA 2026 — Épreuve de Mathématiques (100 candidats, 20 questions)
+
+### Concours « grandeur nature » (100 candidats)
+
+Pour produire un vrai projet AMC compilé, imprimé, scanné, corrigé et annoté :
+
+```bash
+# Dans le conteneur backend ou amc-worker, après npm run seed:demo
+node scripts/build-demo-concours.js
+```
+
+Le script exécute le circuit complet avec les binaires `auto-multiple-choice`
+réels : préparation LaTeX, génération des 100 copies nominatives, scans simulés
+(400 pages à 300 dpi), analyse OMR, notation, association, copies annotées et
+exports ODS/CSV. Il est rejouable et peut reprendre à l'étape scans :
+
+```bash
+DEMO_CONCOURS_SKIP_BUILD=1 node scripts/build-demo-concours.js
+```
+
+Résultat attendu : 100 copies notées, moyenne autour de 11/20, 400 pages
+scannées, 100 copies annotées et un PDF global `annotated/all_corrected.pdf`.
 
 ### Version minimaliste (sans Ollama)
 
