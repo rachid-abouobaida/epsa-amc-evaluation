@@ -824,7 +824,7 @@
   },
   "studentsPanel": {
     "importTitle": "Importer les candidats (CSV)",
-    "csvDesc": "Sélectionnez un fichier CSV contenant les colonnes nom, prenom et num_ordre.",
+    "csvDesc": "Sélectionnez un fichier CSV contenant les colonnes nom, prenom et num_examen.",
     "csvLabel": "Fichier CSV",
     "columnPickerLabel": "Colonne identifiant (clé d'association)",
     "columnPickerHint": "Choisissez la colonne qui servira d'identifiant unique pour associer les copies",
@@ -835,7 +835,7 @@
     "headers": {
       "lastName": "Nom",
       "firstName": "Prénom",
-      "matricule": "Num d’ordre"
+      "matricule": "Num examen"
     },
     "selectAll": "Tout sélectionner",
     "clearSelection": "Tout désélectionner",
@@ -872,7 +872,7 @@
     "headers": {
       "lastName": "Nom",
       "firstName": "Prénom",
-      "matricule": "Num d’ordre",
+      "matricule": "Num examen",
       "copyNumber": "N° copie",
       "score": "Note",
       "progress": "Progression"

@@ -111,14 +111,18 @@ function namedDisplay(lastName, firstName, matricule) {
   const prenom = String(firstName || '').trim();
   const mat = String(matricule || '').trim();
   const fullName = [nom, prenom].filter(Boolean).join(' ').trim();
-  return `${fullName}${fullName ? ' ' : ''}Num d’ordre: ${mat}`;
+  return `${fullName}${fullName ? ' - ' : ''}${mat}`;
 }
 
 function extractMatriculeFromAssoc(value) {
   const s = String(value || '').trim();
   if (!s) return null;
-  const m = /(?:Mle|Num\s*d[’']ordre|N°\s*d[’']ordre)\s*:\s*([^/\s]+)/i.exec(s);
-  if (m && m[1]) return m[1].trim();
+  // Ancien format : « Nom Prénom Num d’ordre: XXX ».
+  const labelled = /(?:Mle|Num\s*examen|Num\s*d[’']ordre|N°\s*d[’']ordre)\s*:\s*([^/\s]+)/i.exec(s);
+  if (labelled && labelled[1]) return labelled[1].trim();
+  // Nouveau format : « Nom Prénom - XXX ».
+  const parts = s.split(/\s+-\s+/);
+  if (parts.length > 1) return parts[parts.length - 1].trim();
   return null;
 }
 
@@ -482,14 +486,22 @@ except Exception as e:
         student = byDisplay.get(normalizeText(assocId)) || null;
       }
       if (!student && assocId) {
-        const cleaned = assocId.replace(/\s*(?:Mle|Num\s*d[’']ordre|N°\s*d[’']ordre)\s*:.*$/i, '').trim();
+        const cleaned = assocId
+          .replace(/\s*(?:Mle|Num\s*examen|Num\s*d[’']ordre|N°\s*d[’']ordre)\s*:.*$/i, '')
+          .split(/\s+-\s+/)[0]
+          .trim();
         student = byFullName.get(normalizeText(cleaned)) || null;
       }
 
       const totalScore = toNum(m.total, 0);
       const maxScore = toNum(m.max, 0);
 
-      const fallbackName = assocId ? assocId.replace(/\s*(?:Mle|Num\s*d[’']ordre|N°\s*d[’']ordre)\s*:.*$/i, '').trim() : '';
+      const fallbackName = assocId
+        ? assocId
+            .replace(/\s*(?:Mle|Num\s*examen|Num\s*d[’']ordre|N°\s*d[’']ordre)\s*:.*$/i, '')
+            .split(/\s+-\s+/)[0]
+            .trim()
+        : '';
 
       return {
         id: null,

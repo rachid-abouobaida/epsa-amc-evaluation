@@ -254,7 +254,7 @@ function formatNamedCandidateDisplay(student) {
   const prenom = (student?.first_name || '').replace(/,/g, ' ').trim()
   const matricule = (student?.matricule || '').replace(/,/g, ' ').trim()
   const fullName = [nom, prenom].filter(Boolean).join(' ').trim()
-  return `${fullName}${fullName ? ' ' : ''}Num d’ordre: ${matricule}`
+  return `${fullName}${fullName ? ' - ' : ''}${matricule}`
 }
 
 // ─── Generate students CSV from DB ────────────────────────────────────────────
@@ -425,14 +425,14 @@ ${questionSeparatorBlock}}
   if (copyMode === 'named') {
     identBlock = ''
       + '  \\begin{minipage}{.50\\linewidth}\n'
-      + '    \\textbf{Nom \\& Pr' + String.fromCharCode(92) + "'{e}nom~:}\\\\[2mm]\n"
+      + '    \\textbf{Nom \\& Pr' + String.fromCharCode(92) + "'{e}nom / Num examen~:}\\\\[2mm]\n"
       + '    \\framebox[\\linewidth]{\\rule{0pt}{8mm}\\AMCassociation{nom_complet}}\\\\[1mm]\n'
       + '    ' + identSignatureLine + '\n'
       + '  \\end{minipage}\n'
   } else {
     identBlock = ''
       + '  \\begin{minipage}{.50\\linewidth}\n'
-      + '    \\textbf{Num d’ordre:} \\AMCassociation{' + assocKey + '}\\\\[1mm]\n'
+      + '    \\textbf{Num examen:} \\AMCassociation{' + assocKey + '}\\\\[1mm]\n'
       + '    \\AMCcode{' + assocKey + '}{' + codeLen + '}\n'
       + '  \\end{minipage}\n'
   }
@@ -521,8 +521,8 @@ ${questionSeparatorBlock}}
   if (isArabic && copyMode === 'named') {
     identBlock = identBlock
       .replace(
-        '\\textbf{Nom \\& Pr' + String.fromCharCode(92) + "'{e}nom~:}",
-        '\\textbf{\\RL{\u0627\u0644\u0627\u0633\u0645 \u0648 \u0627\u0644\u0644\u0642\u0628~:}}'
+        '\\textbf{Nom \\& Pr' + String.fromCharCode(92) + "'{e}nom / Num examen~:}",
+        '\\textbf{\\RL{\u0627\u0644\u0627\u0633\u0645 \u0648 \u0627\u0644\u0644\u0642\u0628 / \u0631\u0642\u0645 \u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646~:}}'
       )
   }
 

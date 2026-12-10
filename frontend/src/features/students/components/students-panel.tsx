@@ -37,7 +37,7 @@ const PANEL_HEIGHT = 'calc(100vh - 210px)';
 /** Hauteur du corps de tableau (panneau − barre d'outils − en-tête − pagination). */
 const TABLE_BODY_HEIGHT = 'calc(100vh - 390px)';
 
-/** Champs renvoyés par l'API pour un CSV `nom,prenom,num_ordre`. */
+/** Champs renvoyés par l'API pour un CSV `nom,prenom,num_examen`. */
 const lastName = (s: any) => s.last_name ?? s.nom ?? '';
 const firstName = (s: any) => s.first_name ?? s.prenom ?? '';
 const matricule = (s: any) => s.matricule ?? s.assoc_code ?? '';
@@ -103,7 +103,7 @@ export function StudentsPanel({ examId }: StudentsPanelProps) {
         .filter(Boolean);
       setCsvHeaders(headers);
       setAssocKey(
-        headers.find((h) => /matricule|num_ordre|numero_ordre|numéro_ordre|ordre|code|id|cne|cin|numero/i.test(h)) ||
+        headers.find((h) => /matricule|num_examen|num_ordre|numero_ordre|numéro_ordre|ordre|code|id|cne|cin|numero/i.test(h)) ||
           headers[0] ||
           '',
       );
@@ -212,7 +212,7 @@ export function StudentsPanel({ examId }: StudentsPanelProps) {
         ),
       },
       {
-        title: 'Num d’ordre',
+        title: 'Num examen',
         key: 'matricule',
         width: 140,
         sorter: (a: any, b: any) =>
@@ -308,7 +308,7 @@ export function StudentsPanel({ examId }: StudentsPanelProps) {
                 Glisser ou cliquer
               </p>
               <p className="text-[11px] text-slate-400">
-                Format : nom,prenom,num_ordre
+                Format : nom,prenom,num_examen
               </p>
             </Upload.Dragger>
           )}

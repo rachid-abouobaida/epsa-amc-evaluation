@@ -412,7 +412,7 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
       ),
     },
     {
-      title: 'Num d’ordre',
+      title: 'Num examen',
       key: 'matricule',
       width: 140,
       sorter: (a, b) =>
@@ -869,7 +869,7 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
           className="h-full min-h-0 overflow-hidden"
           extra={
             <Input
-              placeholder="Nom, prénom ou num d’ordre"
+              placeholder="Nom, prénom ou num examen"
               prefix={<SearchOutlined />}
               value={search}
               onChange={(event) => setSearch(event.target.value)}

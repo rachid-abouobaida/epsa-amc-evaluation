@@ -824,7 +824,7 @@
   },
   "studentsPanel": {
     "importTitle": "استيراد الطلاب (CSV)",
-    "csvDesc": "اختر ملف CSV يحتوي على الأعمدة nom وprenom وnum_ordre.",
+    "csvDesc": "اختر ملف CSV يحتوي على أعمدة nom و prenom و num_examen.",
     "csvLabel": "ملف CSV",
     "columnPickerLabel": "عمود المعرّف (مفتاح الربط)",
     "columnPickerHint": "اختر العمود الذي سيُستخدم معرفاً فريداً لربط النسخ",
@@ -835,7 +835,7 @@
     "headers": {
       "lastName": "الاسم",
       "firstName": "اللقب",
-      "matricule": "رقم الترتيب"
+      "matricule": "رقم الامتحان"
     },
     "selectAll": "تحديد الكل",
     "clearSelection": "إلغاء تحديد الكل",
@@ -872,7 +872,7 @@
     "headers": {
       "lastName": "الاسم",
       "firstName": "اللقب",
-      "matricule": "رقم الترتيب",
+      "matricule": "رقم الامتحان",
       "copyNumber": "رقم النسخة",
       "score": "النقطة",
       "progress": "التقدم"
