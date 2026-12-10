@@ -171,7 +171,7 @@ export function ExamDetailContent({
             label: (
               <span className="flex items-center gap-1.5 px-2">
                 <PlayCircleOutlined />
-                <span>Flux AMC Workflow</span>
+                <span>Flux d’évaluation</span>
               </span>
             ),
             children: (

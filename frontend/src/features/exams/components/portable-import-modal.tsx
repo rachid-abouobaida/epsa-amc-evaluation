@@ -79,7 +79,7 @@ export function PortableImportModal({
       <div className="space-y-4 py-2">
         <Typography.Paragraph type="secondary" className="text-sm">
           Sélectionnez une archive portable d'examen (.zip ou .tar) exportée
-          depuis une autre instance EVALIA ou AMC.
+          depuis une autre instance EPSA Évaluation.
         </Typography.Paragraph>
 
         <Upload.Dragger

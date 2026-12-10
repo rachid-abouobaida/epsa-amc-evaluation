@@ -148,7 +148,7 @@ export function WorkflowPanel({
       status: 'wait' | 'process' | 'finish' | 'error';
     }>
   >([
-    { key: 'init', label: 'Initialisation du projet AMC', status: 'wait' },
+    { key: 'init', label: 'Initialisation du projet d’évaluation', status: 'wait' },
     { key: 'prepare', label: 'Compilation LaTeX & Calage', status: 'wait' },
     { key: 'print', label: 'Génération du PDF des épreuves', status: 'wait' },
   ]);
@@ -284,7 +284,7 @@ export function WorkflowPanel({
     holdStepAfterGeneration.current = false;
     setGenerating(true);
     setGenSteps([
-      { key: 'init', label: 'Initialisation du projet AMC', status: 'process' },
+      { key: 'init', label: 'Initialisation du projet d’évaluation', status: 'process' },
       { key: 'prepare', label: 'Compilation LaTeX & Calage', status: 'wait' },
       { key: 'print', label: 'Génération du PDF des épreuves', status: 'wait' },
     ]);
@@ -295,7 +295,7 @@ export function WorkflowPanel({
       setGenSteps([
         {
           key: 'init',
-          label: 'Initialisation du projet AMC',
+          label: 'Initialisation du projet d’évaluation',
           status: 'finish',
         },
         {
@@ -315,7 +315,7 @@ export function WorkflowPanel({
       setGenSteps([
         {
           key: 'init',
-          label: 'Initialisation du projet AMC',
+          label: 'Initialisation du projet d’évaluation',
           status: 'finish',
         },
         {
@@ -335,7 +335,7 @@ export function WorkflowPanel({
       setGenSteps([
         {
           key: 'init',
-          label: 'Initialisation du projet AMC',
+          label: 'Initialisation du projet d’évaluation',
           status: 'finish',
         },
         {
@@ -848,7 +848,7 @@ export function WorkflowPanel({
       style={{ height: 'calc(100dvh - 330px)' }}
     >
       <nav
-        aria-label="Étapes du workflow AMC"
+        aria-label="Étapes du workflow d’évaluation"
         className="grid shrink-0 grid-cols-3 gap-2"
       >
         {WORKFLOW_STEPS.map((step, index) => {
@@ -942,7 +942,7 @@ export function WorkflowPanel({
                 Génération des copies d’examen
               </Typography.Title>
               <p className="m-0 text-xs text-slate-500">
-                Choisissez le mode de diffusion puis lancez la compilation AMC.
+                Choisissez le mode de diffusion puis lancez la compilation de l’épreuve.
               </p>
             </div>
 
@@ -1487,7 +1487,7 @@ export function WorkflowPanel({
             Étape {currentStep + 1} sur {WORKFLOW_STEPS.length}
           </span>
           <span className="block truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
-            {WORKFLOW_STEPS[currentStep]?.title || 'Workflow AMC'}
+            {WORKFLOW_STEPS[currentStep]?.title || 'Workflow d’évaluation'}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">

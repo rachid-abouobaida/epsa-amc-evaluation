@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ExamDetailContent } from '@/features/exams/exam-detail-content';
 
 export const metadata: Metadata = {
-  title: 'Détail de l’examen — EVALIA',
+  title: 'Détail de l’examen — EPSA Évaluation',
   description: 'Gestion détaillée, candidats, questions, workflow et résultats',
 };
 

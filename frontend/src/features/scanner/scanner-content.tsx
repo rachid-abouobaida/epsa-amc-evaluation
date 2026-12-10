@@ -211,7 +211,7 @@ export function ScannerContent() {
           </div>
           <Typography.Text type="secondary" className="text-xs">
             Pilotez les numérisations réseau HP et parcourez les scans
-            directement dans EVALIA.
+            directement dans EPSA Évaluation.
           </Typography.Text>
         </div>
 
@@ -583,7 +583,7 @@ export function ScannerContent() {
                   options={[
                     { value: 150, label: '150 DPI (Rapide)' },
                     { value: 200, label: '200 DPI (Standard)' },
-                    { value: 300, label: '300 DPI (Recommandé AMC)' },
+                    { value: 300, label: '300 DPI (Recommandé)' },
                     { value: 600, label: '600 DPI (Haute précision)' },
                   ]}
                 />

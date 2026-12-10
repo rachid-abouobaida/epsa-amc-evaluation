@@ -31,7 +31,7 @@ export function AppFooter() {
             rel="noreferrer"
             className="transition-colors hover:text-[var(--accent)]"
           >
-            Propulsé par AMC (open source)
+            Moteur de correction optique open source
           </a>
         </span>
 

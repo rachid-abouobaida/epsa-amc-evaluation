@@ -9,7 +9,7 @@ const DEMO_TITLES = [
   'Concours blanc – Mathématiques',
   'Évaluation – Biologie cellulaire',
   'Test de positionnement – Français',
-  'Examen AMC – Informatique',
+  'Examen – Informatique',
   'Contrôle Continu — Productions Végétales & Écologie',
   'Concours d’entrée EPSA 2026 — Épreuve de Mathématiques',
 ];
@@ -190,7 +190,7 @@ const QUESTIONS = {
       ],
     },
   ],
-  'Examen AMC – Informatique': [
+  'Examen – Informatique': [
     {
       wording: 'Que signifie CPU ?',
       answers: [
@@ -326,7 +326,7 @@ async function main() {
       created: '2026-11-25T09:00:00Z',
     },
     {
-      title: 'Examen AMC – Informatique',
+      title: 'Examen – Informatique',
       subject: 'Informatique',
       status: 'draft',
       date: '2026-12-20',

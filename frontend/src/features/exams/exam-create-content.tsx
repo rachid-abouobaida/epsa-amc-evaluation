@@ -173,7 +173,7 @@ export function ExamCreateContent() {
               Créer un nouvel examen
             </Typography.Title>
             <Typography.Text type="secondary" className="text-xs">
-              Configurez les paramètres du sujet AMC, la langue et la mise en
+              Configurez les paramètres du sujet, la langue et la mise en
               page.
             </Typography.Text>
           </div>
@@ -327,7 +327,7 @@ export function ExamCreateContent() {
                     label: (
                       <span>
                         <ControlOutlined className="mr-1.5" />
-                        Mise en page AMC
+                        Mise en page de l’épreuve
                       </span>
                     ),
                     children: (
@@ -344,7 +344,7 @@ export function ExamCreateContent() {
                         </Form.Item>
 
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                          Contraintes AMC requises : Marges haut/bas ≥{' '}
+                          Contraintes de mise en page requises : Marges haut/bas ≥{' '}
                           {MIN_VERTICAL_MARGIN_MM} mm, gauche/droite ≥{' '}
                           {MIN_HORIZONTAL_MARGIN_MM} mm pour garantir la
                           lisibilité des repères optiques de numérisation.
@@ -446,7 +446,7 @@ export function ExamCreateContent() {
             title={
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <EyeOutlined className="text-emerald-600" />
-                <span>Aperçu de la feuille d'examen AMC</span>
+                <span>Aperçu de la feuille d’examen</span>
               </div>
             }
           >
@@ -492,7 +492,7 @@ export function ExamCreateContent() {
                         <span>N° : [ 0 1 2 3 ]</span>
                       </div>
                       <div className="text-[7px] text-slate-400 italic">
-                        Cadre réservé aux surveillants & code optique AMC
+                        Cadre réservé aux surveillants & code optique
                       </div>
                     </div>
                   )}

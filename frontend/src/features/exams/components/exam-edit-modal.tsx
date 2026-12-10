@@ -154,7 +154,7 @@ export function ExamEditModal({
               label: (
                 <span>
                   <ControlOutlined className="mr-1.5" />
-                  Mise en page AMC
+                  Mise en page de l’épreuve
                 </span>
               ),
               children: (
@@ -174,7 +174,7 @@ export function ExamEditModal({
                     type="secondary"
                     className="mb-3 block text-xs"
                   >
-                    Contraintes AMC requises : Marges haut/bas ≥{' '}
+                    Contraintes de mise en page requises : Marges haut/bas ≥{' '}
                     {MIN_VERTICAL_MARGIN_MM} mm, gauche/droite ≥{' '}
                     {MIN_HORIZONTAL_MARGIN_MM} mm pour les repères optiques.
                   </Typography.Text>

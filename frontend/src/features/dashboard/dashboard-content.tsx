@@ -62,7 +62,7 @@ export function DashboardContent() {
     <div className="space-y-6">
       <PageHeader
         title="Tableau de bord"
-        description="Vue d’ensemble des examens, de la correction et des exports AMC."
+        description="Vue d’ensemble des examens, de la correction et des exports."
         extra={
           <Link href="/exams/new">
             <Button type="primary" icon={<PlusOutlined />}>
@@ -225,11 +225,11 @@ export function DashboardContent() {
           </Card>
 
           <Card
-            title="Moteur AMC"
+            title="Moteur d’évaluation"
             className="border-emerald-200/70 bg-emerald-50/50 shadow-xs dark:border-emerald-900/50 dark:bg-emerald-950/20"
           >
             <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
-              Auto Multiple Choice (AMC)
+              Correction optique automatisée
             </p>
             <p className="mt-1 text-xs leading-relaxed text-emerald-800/80 dark:text-emerald-200/80">
               Solution open source pour générer les sujets, scanner les copies
@@ -241,7 +241,7 @@ export function DashboardContent() {
               rel="noreferrer"
               className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline dark:text-emerald-200"
             >
-              documentation AMC
+              Documentation du moteur
               <ArrowRightOutlined className="text-[10px]" />
             </a>
           </Card>

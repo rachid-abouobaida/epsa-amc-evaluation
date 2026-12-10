@@ -794,7 +794,7 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
               {questionStatsSource !== 'amc_sqlite' && (
                 <p className="m-0 text-slate-500">
                   {questionStatsReason === 'missing_project_dir'
-                    ? 'Disponible après la compilation du projet AMC.'
+                    ? 'Disponible après la compilation du projet d’évaluation.'
                     : 'Les statistiques détaillées par question ne sont pas encore disponibles.'}
                 </p>
               )}

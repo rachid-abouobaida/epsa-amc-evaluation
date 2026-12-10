@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ExamDetailContent } from '@/features/exams/exam-detail-content';
 
 export const metadata: Metadata = {
-  title: 'Candidats — EVALIA',
+  title: 'Candidats — EPSA Évaluation',
 };
 
 interface SubPageProps {
