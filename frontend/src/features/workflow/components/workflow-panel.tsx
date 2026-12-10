@@ -11,7 +11,6 @@ import {
   Timeline,
   Popconfirm,
   Modal,
-  Spin,
   Tooltip,
   Progress,
 } from 'antd';
@@ -34,6 +33,7 @@ import {
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { PdfViewerModal } from '@/components/shared/pdf-viewer-modal';
 import { amcApi, scanApi } from '@/libs/api/evalia-api';
 
 interface WorkflowPanelProps {
@@ -186,9 +186,11 @@ export function WorkflowPanel({
           }))
         : createCorrectionSteps(),
   );
-  const [previewFile, setPreviewFile] = useState<any | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [pdfViewer, setPdfViewer] = useState<{
+    title: string;
+    url: string;
+    downloadName?: string;
+  } | null>(null);
   const holdStepAfterGeneration = useRef(false);
   const wasActive = useRef(isActive);
 
@@ -231,13 +233,6 @@ export function WorkflowPanel({
       );
     }
   }, [examStatus]);
-
-  useEffect(
-    () => () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    },
-    [previewUrl],
-  );
 
   useEffect(() => {
     if (
@@ -740,23 +735,12 @@ export function WorkflowPanel({
     }
   };
 
-  const handleOpenPreview = async (file: any) => {
-    setPreviewFile(file);
-    setPreviewUrl(null);
-    if (!file.path?.toLowerCase().endsWith('.pdf')) return;
-
-    setLoadingPreview(true);
-    try {
-      const response = await fetch(amcApi.downloadUrl(examId, file.path));
-      if (!response.ok) throw new Error('Aperçu du PDF indisponible.');
-      const blob = await response.blob();
-      setPreviewUrl(URL.createObjectURL(blob));
-    } catch (error: any) {
-      toast.error(error?.message || 'Impossible de charger l’aperçu du PDF.');
-      setPreviewFile(null);
-    } finally {
-      setLoadingPreview(false);
-    }
+  const handleOpenPreview = (file: any) => {
+    setPdfViewer({
+      title: file.label || 'Aperçu du fichier',
+      url: amcApi.downloadUrl(examId, file.path),
+      downloadName: file.download,
+    });
   };
 
   const completedSteps = getCompletedSteps(examStatus);
@@ -1448,15 +1432,21 @@ export function WorkflowPanel({
                 Résultats disponibles
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <a
-                  href={amcApi.downloadUrl(examId, 'annotated/all_corrected.pdf')}
-                  download="copies_corrigees.pdf"
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleOpenPreview({
+                      path: 'annotated/all_corrected.pdf',
+                      label: 'Copies annotées',
+                      download: 'copies_corrigees.pdf',
+                    })
+                  }
                   className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-white px-2.5 py-2 text-xs font-semibold text-red-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900 dark:text-red-300 dark:ring-slate-700"
                 >
                   <FilePdfOutlined />
                   Copies annotées (PDF)
-                  <DownloadOutlined />
-                </a>
+                  <EyeOutlined />
+                </button>
                 <a
                   href={amcApi.downloadUrl(examId, 'export/results.ods')}
                   download="resultats.ods"
@@ -1513,54 +1503,14 @@ export function WorkflowPanel({
           </Button>
         </div>
       </div>
-      <Modal
-        open={Boolean(previewFile)}
-        title={previewFile?.label || 'Aperçu du fichier'}
-        onCancel={() => {
-          setPreviewFile(null);
-          setPreviewUrl(null);
-        }}
-        footer={
-          previewFile ? (
-            <a
-              href={amcApi.downloadUrl(examId, previewFile.path)}
-              download={previewFile.download}
-              className="inline-flex h-8 items-center gap-2 rounded-md bg-emerald-600 px-3 text-xs font-medium text-white transition-colors hover:bg-emerald-700"
-            >
-              <DownloadOutlined />
-              Télécharger
-            </a>
-          ) : null
-        }
-        width="min(1100px, 94vw)"
-        styles={{ body: { padding: 12 } }}
-        destroyOnHidden
-      >
-        {previewFile?.path?.toLowerCase().endsWith('.pdf') ? (
-          loadingPreview ? (
-            <div className="flex h-[72vh] items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-900">
-              <Spin tip="Chargement de l’aperçu…" />
-            </div>
-          ) : previewUrl ? (
-            <iframe
-              title={`Aperçu : ${previewFile.label}`}
-              src={`${previewUrl}#toolbar=1&navpanes=0`}
-              className="h-[72vh] w-full rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-900"
-            />
-          ) : null
-        ) : (
-          <div className="flex h-[40vh] flex-col items-center justify-center rounded-xl bg-slate-50 text-center dark:bg-slate-900">
-            <FileTextOutlined className="mb-3 text-4xl text-emerald-600" />
-            <p className="m-0 font-semibold text-slate-800 dark:text-slate-100">
-              Aperçu intégré indisponible pour ce format
-            </p>
-            <p className="mt-1 mb-0 text-xs text-slate-500">
-              Téléchargez le fichier pour l’ouvrir dans une application
-              compatible.
-            </p>
-          </div>
-        )}
-      </Modal>
+      <PdfViewerModal
+        open={Boolean(pdfViewer)}
+        title={pdfViewer?.title}
+        url={pdfViewer?.url}
+        downloadUrl={pdfViewer?.url}
+        downloadName={pdfViewer?.downloadName}
+        onClose={() => setPdfViewer(null)}
+      />
     </div>
   );
 }

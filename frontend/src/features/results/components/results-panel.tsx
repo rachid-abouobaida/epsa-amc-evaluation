@@ -24,6 +24,7 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   DownloadOutlined,
+  EyeOutlined,
   FileExclamationOutlined,
   FileDoneOutlined,
   FileSearchOutlined,
@@ -50,6 +51,7 @@ import {
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { PdfViewerModal } from '@/components/shared/pdf-viewer-modal';
 import { resultApi } from '@/libs/api/evalia-api';
 
 interface ResultsPanelProps {
@@ -252,6 +254,11 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
   const [reloadingPage, setReloadingPage] = useState(false);
   const [reloadError, setReloadError] = useState('');
   const [reloadNotice, setReloadNotice] = useState('');
+  const [pdfViewer, setPdfViewer] = useState<{
+    title: string;
+    url: string;
+    downloadName: string;
+  } | null>(null);
 
   const {
     data: resultList = [],
@@ -584,11 +591,20 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
           ? resultApi.correctedCopyUrl(examId, copyNumber)
           : null;
         return url ? (
-          <a href={url} download={`copie_corrigee_${row.copy_number}.pdf`}>
-            <Button size="small" type="text" icon={<DownloadOutlined />}>
-              Télécharger
-            </Button>
-          </a>
+          <Button
+            size="small"
+            type="text"
+            icon={<EyeOutlined />}
+            onClick={() =>
+              setPdfViewer({
+                title: `Copie corrigée — ${row.last_name || ''} ${row.first_name || ''}`.trim(),
+                url,
+                downloadName: `copie_corrigee_${row.copy_number}.pdf`,
+              })
+            }
+          >
+            Visualiser
+          </Button>
         ) : (
           <span className="text-xs text-slate-400">—</span>
         );
@@ -601,11 +617,20 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
       render: (_, row) => {
         const url = row.annotated_file || row.annotated_pdf;
         return url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer">
-            <Button size="small" type="text" icon={<DownloadOutlined />}>
-              Télécharger
-            </Button>
-          </a>
+          <Button
+            size="small"
+            type="text"
+            icon={<EyeOutlined />}
+            onClick={() =>
+              setPdfViewer({
+                title: `Copie annotée — ${row.last_name || ''} ${row.first_name || ''}`.trim(),
+                url,
+                downloadName: `copie_annotee_${row.copy_number}.pdf`,
+              })
+            }
+          >
+            Visualiser
+          </Button>
         ) : (
           <span className="text-xs text-slate-400">—</span>
         );
@@ -1172,6 +1197,15 @@ export function ResultsPanel({ examId }: ResultsPanelProps) {
           </div>
         )}
       </Modal>
+
+      <PdfViewerModal
+        open={Boolean(pdfViewer)}
+        title={pdfViewer?.title}
+        url={pdfViewer?.url}
+        downloadUrl={pdfViewer?.url}
+        downloadName={pdfViewer?.downloadName}
+        onClose={() => setPdfViewer(null)}
+      />
     </section>
   );
 }

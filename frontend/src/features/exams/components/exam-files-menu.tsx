@@ -1,23 +1,38 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Dropdown, Spin, Typography, Space, Tag } from 'antd';
+import { Button, Dropdown, Spin, Typography, Space } from 'antd';
 import {
   FolderOpenOutlined,
   DownloadOutlined,
+  EyeOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
 } from '@ant-design/icons';
+import { PdfViewerModal } from '@/components/shared/pdf-viewer-modal';
 import { amcApi } from '@/libs/api/evalia-api';
 
 interface ExamFilesMenuProps {
   examId: string | number;
 }
 
+interface ExamFile {
+  key?: string;
+  label: string;
+  path: string;
+  download?: string;
+  exists: boolean;
+}
+
 export function ExamFilesMenu({ examId }: ExamFilesMenuProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [files, setFiles] = useState<any[]>([]);
+  const [files, setFiles] = useState<ExamFile[]>([]);
+  const [pdfViewer, setPdfViewer] = useState<{
+    title: string;
+    url: string;
+    downloadName?: string;
+  } | null>(null);
 
   const fetchFiles = async () => {
     if (files.length > 0) return;
@@ -37,6 +52,21 @@ export function ExamFilesMenu({ examId }: ExamFilesMenuProps) {
     if (nextOpen) {
       fetchFiles();
     }
+  };
+
+  const handleFile = (file: ExamFile) => {
+    if (!file.exists) return;
+    const url = amcApi.downloadUrl(examId, file.path);
+    if (file.path.toLowerCase().endsWith('.pdf')) {
+      setPdfViewer({
+        title: file.label,
+        url,
+        downloadName: file.download,
+      });
+      setOpen(false);
+      return;
+    }
+    window.location.href = url;
   };
 
   const items = loading
@@ -64,16 +94,9 @@ export function ExamFilesMenu({ examId }: ExamFilesMenuProps) {
       : files.map((file) => ({
           key: file.key || file.label,
           disabled: !file.exists,
+          onClick: () => handleFile(file),
           label: (
-            <a
-              href={
-                file.exists ? amcApi.downloadUrl(examId, file.path) : undefined
-              }
-              download={file.exists ? file.download : undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-4 py-1"
-            >
+            <div className="flex items-center justify-between gap-4 py-1">
               <Space orientation="horizontal" size="small">
                 {file.exists ? (
                   <CheckCircleOutlined className="text-emerald-500" />
@@ -86,25 +109,47 @@ export function ExamFilesMenu({ examId }: ExamFilesMenuProps) {
                   {file.label}
                 </span>
               </Space>
-              {file.exists && <DownloadOutlined className="text-emerald-600" />}
-            </a>
+              {file.exists &&
+                (file.path.toLowerCase().endsWith('.pdf') ? (
+                  <EyeOutlined
+                    className="text-emerald-600"
+                    title="Visualiser le PDF"
+                  />
+                ) : (
+                  <DownloadOutlined
+                    className="text-emerald-600"
+                    title="Télécharger"
+                  />
+                ))}
+            </div>
           ),
         }));
 
   return (
-    <Dropdown
-      menu={{ items }}
-      trigger={['click']}
-      open={open}
-      onOpenChange={handleOpenChange}
-      placement="bottomRight"
-    >
-      <Button
-        type="text"
-        size="small"
-        icon={<FolderOpenOutlined />}
-        title="Fichiers du projet"
+    <>
+      <Dropdown
+        menu={{ items }}
+        trigger={['click']}
+        open={open}
+        onOpenChange={handleOpenChange}
+        placement="bottomRight"
+      >
+        <Button
+          type="text"
+          size="small"
+          icon={<FolderOpenOutlined />}
+          title="Fichiers du projet"
+        />
+      </Dropdown>
+
+      <PdfViewerModal
+        open={Boolean(pdfViewer)}
+        title={pdfViewer?.title}
+        url={pdfViewer?.url}
+        downloadUrl={pdfViewer?.url}
+        downloadName={pdfViewer?.downloadName}
+        onClose={() => setPdfViewer(null)}
       />
-    </Dropdown>
+    </>
   );
 }
