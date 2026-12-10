@@ -87,13 +87,6 @@ export const NAV_SECTIONS: readonly NavSection[] = [
             labelKey: 'security',
             icon: 'security',
           },
-          {
-            id: 'settings-organization',
-            href: '/settings/organization',
-            labelKey: 'organization',
-            icon: 'organization',
-            permission: 'settings.manage',
-          },
         ],
       },
     ],

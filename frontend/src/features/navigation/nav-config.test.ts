@@ -116,6 +116,9 @@ describe('filterNavSections', () => {
     const sections = filterNavSections(NAV_SECTIONS, allows);
     const account = sections.find((section) => section.id === 'account');
     expect(account?.items[0]?.children?.map((child) => child.href)).toContain(
+      '/settings/profile',
+    );
+    expect(account?.items[0]?.children?.map((child) => child.href)).not.toContain(
       '/settings/organization',
     );
   });

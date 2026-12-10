@@ -104,10 +104,12 @@ export async function verifySessionToken(
         : '';
     if (!email) return null;
 
+    // Backward compatibility: older sessions used the DIRECTEUR role.
+    const rawRole = payload.role === 'DIRECTEUR' ? 'admin' : payload.role;
     const claims: SessionClaims = {
       sub: String(payload.sub ?? email),
       email,
-      role: isUserRole(payload.role) ? payload.role : 'viewer',
+      role: isUserRole(rawRole) ? rawRole : 'viewer',
       authMethod: payload.authMethod === 'oidc' ? 'oidc' : 'demo',
     };
 

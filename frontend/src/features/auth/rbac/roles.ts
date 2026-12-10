@@ -15,7 +15,6 @@ import {
  * reminder you want.
  */
 const ROLE_PERMISSIONS = {
-  DIRECTEUR: PERMISSIONS,
   RESPONSABLE_PEDAGOGIQUE: [
     'concours.read',
     'concours.manage',
@@ -76,8 +75,8 @@ export function getRolePermissionMap(): Record<
  * synonyms and falls back to the least-privileged role.
  */
 const ROLE_ALIASES: Record<string, UserRole> = {
-  directeur: 'DIRECTEUR',
-  director: 'DIRECTEUR',
+  directeur: 'admin',
+  director: 'admin',
   responsable_pedagogique: 'RESPONSABLE_PEDAGOGIQUE',
   pedagogie: 'RESPONSABLE_PEDAGOGIQUE',
   agent_scolarite: 'AGENT_SCOLARITE',
@@ -115,7 +114,6 @@ export function getRoleFromClaims(
     if (alias) resolved.add(alias);
   }
   const order: UserRole[] = [
-    'DIRECTEUR',
     'admin',
     'RESPONSABLE_PEDAGOGIQUE',
     'manager',

@@ -325,7 +325,6 @@
       "sendInviteHint": "Envoie un e-mail d'invitation au nouvel utilisateur."
     },
     "role": {
-      "DIRECTEUR": "Directeur (EPSA)",
       "RESPONSABLE_PEDAGOGIQUE": "Responsable Pédagogique",
       "AGENT_SCOLARITE": "Agent de Scolarité",
       "MEMBRE_JURY": "Membre du Jury",

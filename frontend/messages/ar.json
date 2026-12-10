@@ -325,7 +325,6 @@
       "sendInviteHint": "يرسل بريد دعوة إلى المستخدم الجديد."
     },
     "role": {
-      "DIRECTEUR": "المدير (EPSA)",
       "RESPONSABLE_PEDAGOGIQUE": "المسؤول البيداغوجي",
       "AGENT_SCOLARITE": "إطار مصلحة الشؤون الطلابية",
       "MEMBRE_JURY": "عضو لجنة التحكيم",

@@ -33,7 +33,6 @@ export type Permission = (typeof PERMISSIONS)[number];
 export type AuthPermission = Permission | '*' | `${string}.*`;
 
 export type UserRole =
-  | 'DIRECTEUR'
   | 'RESPONSABLE_PEDAGOGIQUE'
   | 'AGENT_SCOLARITE'
   | 'MEMBRE_JURY'
@@ -43,7 +42,6 @@ export type UserRole =
   | 'viewer';
 
 export const USER_ROLES: readonly UserRole[] = [
-  'DIRECTEUR',
   'RESPONSABLE_PEDAGOGIQUE',
   'AGENT_SCOLARITE',
   'MEMBRE_JURY',

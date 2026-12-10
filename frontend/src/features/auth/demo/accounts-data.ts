@@ -18,12 +18,12 @@ export interface DemoAccount {
 
 export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   {
-    email: 'directeur@epsa.ac.ma',
+    email: 'admin@epsa.ac.ma',
     password: 'admin1234',
     name: 'Dr. Mohamed Belkacem',
-    role: 'DIRECTEUR',
+    role: 'admin',
     team: 'direction',
-    jobTitle: 'Directeur EPSA Agadir',
+    jobTitle: 'Admin EPSA Agadir',
   },
   {
     email: 'pedagogie@epsa.ac.ma',
@@ -54,9 +54,9 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     email: 'admin@example.com',
     password: 'admin1234',
     name: 'Dr. Mohamed Belkacem (Admin)',
-    role: 'DIRECTEUR',
+    role: 'admin',
     team: 'direction',
-    jobTitle: 'Directeur EPSA Agadir',
+    jobTitle: 'Admin EPSA Agadir',
   },
   {
     email: 'manager@example.com',

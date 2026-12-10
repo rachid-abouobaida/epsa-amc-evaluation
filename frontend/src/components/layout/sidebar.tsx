@@ -54,9 +54,6 @@ export function Sidebar({ collapsed }: SidebarProps) {
             <span className="text-[14px] font-bold tracking-tight text-white">
               EPSA Agadir
             </span>
-            <span className="text-[10px] font-medium tracking-wide text-emerald-400">
-              Sciences Agronomiques
-            </span>
           </div>
         </Link>
 

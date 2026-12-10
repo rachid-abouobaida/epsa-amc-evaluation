@@ -52,13 +52,8 @@ export function Brand({ compact = false, className, solid = false }: BrandProps)
     <span className={cn('flex items-center gap-2.5', className)}>
       <BrandMark size={34} solid={solid} />
       {!compact ? (
-        <span className="flex flex-col leading-tight">
-          <span className="text-[14px] font-bold tracking-tight text-inherit">
-            EPSA Agadir
-          </span>
-          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            Sciences Agronomiques
-          </span>
+        <span className="text-[14px] font-bold tracking-tight text-inherit">
+          EPSA Agadir
         </span>
       ) : null}
     </span>

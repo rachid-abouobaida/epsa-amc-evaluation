@@ -269,8 +269,8 @@ export function LoginForm({
             <div className="grid grid-cols-2 gap-1.5">
               {DEMO_ACCOUNTS.slice(0, 4).map((account) => {
                 const roleLabel =
-                  account.role === 'DIRECTEUR' || account.role === 'admin'
-                    ? 'Directeur (EPSA)'
+                  account.role === 'admin'
+                    ? 'Admin'
                     : account.role === 'RESPONSABLE_PEDAGOGIQUE'
                       ? 'Resp. Pédagogique'
                       : account.role === 'AGENT_SCOLARITE'

@@ -325,7 +325,6 @@
       "sendInviteHint": "Sends an invitation email to the new user."
     },
     "role": {
-      "DIRECTEUR": "Director (EPSA)",
       "RESPONSABLE_PEDAGOGIQUE": "Academic Dean / Program Lead",
       "AGENT_SCOLARITE": "Admissions Officer",
       "MEMBRE_JURY": "Jury Member / Evaluator",
