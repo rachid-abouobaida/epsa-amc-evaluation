@@ -99,7 +99,7 @@
     "documentation": "الوثائق",
     "exams": "الامتحانات",
     "newExam": "امتحان جديد",
-    "scanner": "الماسح الضوئي HP"
+    "scanner": "المسح الضوئي"
   },
   "app": {
     "searchPlaceholder": "ابحث في الصفحات والمستخدمين…",
@@ -880,8 +880,8 @@
     }
   },
   "scanner": {
-    "pageTitle": "الماسح HP ScanJet",
-    "pageSubtitle": "المسح عبر eSCL – HP ScanJet Enterprise Flow N6600",
+    "pageTitle": "الماسح الضوئي التجريبي",
+    "pageSubtitle": "مسح تجريبي للنسخ",
     "settings": "الإعدادات",
     "settingsTitle": "إعداد الماسح",
     "settingsSaved": "تم حفظ الإعدادات",

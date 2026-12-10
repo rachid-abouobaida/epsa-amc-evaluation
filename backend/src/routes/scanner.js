@@ -1,11 +1,11 @@
 /**
- * Scanner HP ScanJet Enterprise Flow N6600 – eSCL pull-scan routes
+ * Service de numérisation — mode démonstration.
  *
  * GET    /api/scanner/settings             – Lire la configuration
  * PUT    /api/scanner/settings             – Mettre à jour la configuration
- * GET    /api/scanner/status               – Tester la connectivité du scanner
- * GET    /api/scanner/capabilities         – Capacités eSCL du scanner
- * POST   /api/scanner/scan                 – Lancer un scan (eSCL)
+ * GET    /api/scanner/status               – État du scanner simulé
+ * GET    /api/scanner/capabilities         – Capacités du scanner simulé
+ * POST   /api/scanner/scan                 – Générer une numérisation simulée
  * GET    /api/scanner/files                – Lister les fichiers du répertoire
  * GET    /api/scanner/files/:fname/preview – Prévisualiser un fichier
  * GET    /api/scanner/files/:fname/download– Télécharger un fichier
@@ -23,6 +23,8 @@ const AMC_PROJECTS_DIR = process.env.AMC_PROJECTS_DIR || '/amc-projects';
 const SETTINGS_FILE    = path.join(AMC_PROJECTS_DIR, 'scanner-settings.json');
 
 const DEFAULT_SETTINGS = {
+  mode:          'simulation',     // simulation | network
+  simulationPages: 2,
   scannerIp:    process.env.SCANNER_IP        || '192.168.130.97',
   filesDir:     process.env.SCANNER_FILES_DIR || '/scanner-files',
   defaultDpi:   300,
@@ -76,6 +78,7 @@ router.get('/settings', (_req, res) => {
 router.put('/settings', (req, res) => {
   const current = loadSettings();
   const allowed = [
+    'mode', 'simulationPages',
     'scannerIp', 'filesDir', 'defaultDpi', 'defaultColor', 'defaultSource', 'defaultFormat',
     'smbEnabled', 'smbHost', 'smbShare', 'smbUser', 'smbPassword', 'smbDomain',
   ];
@@ -83,8 +86,9 @@ router.put('/settings', (req, res) => {
   for (const key of allowed) {
     if (req.body[key] !== undefined) updated[key] = req.body[key];
   }
-  // Basic IP validation
-  if (!/^[\d.]+$/.test(updated.scannerIp)) {
+  updated.mode = updated.mode === 'network' ? 'network' : 'simulation';
+  // Basic IP validation only for a real network scanner.
+  if (updated.mode === 'network' && !/^[\d.]+$/.test(updated.scannerIp)) {
     return res.status(400).json({ error: 'Invalid scanner IP address' });
   }
   if (updated.smbHost && !/^[\w.\-]+$/.test(updated.smbHost)) {
@@ -97,6 +101,14 @@ router.put('/settings', (req, res) => {
 // ─── GET /api/scanner/status ──────────────────────────────────────────────────
 router.get('/status', async (_req, res) => {
   const cfg = loadSettings();
+  if (cfg.mode === 'simulation') {
+    return res.json({
+      online: true,
+      simulation: true,
+      model: 'Scanner de démonstration',
+      pages: Number(cfg.simulationPages) || 2,
+    });
+  }
   try {
     const resp = await axios.get(
       `http://${cfg.scannerIp}/eSCL/ScannerStatus`,
@@ -111,6 +123,16 @@ router.get('/status', async (_req, res) => {
 // ─── GET /api/scanner/capabilities ───────────────────────────────────────────
 router.get('/capabilities', async (_req, res) => {
   const cfg = loadSettings();
+  if (cfg.mode === 'simulation') {
+    return res.json({
+      simulation: true,
+      model: 'Scanner de démonstration',
+      sources: ['ADF', 'Platen'],
+      resolutions: [150, 200, 300, 600],
+      colorModes: ['Color', 'Grayscale', 'BlackAndWhite'],
+      formats: ['application/pdf', 'image/jpeg'],
+    });
+  }
   try {
     const resp = await axios.get(
       `http://${cfg.scannerIp}/eSCL/ScannerCapabilities`,
@@ -164,12 +186,166 @@ function copyToSmb(cfg, localPath, remoteName) {
   });
 }
 
+// ─── Simulation de numérisation ───────────────────────────────────────────────
+// Le mode démonstration ne dépend d'aucun matériel : il réutilise les copies
+// déjà numérisées du projet de concours (ou génère une page de démonstration)
+// et applique la résolution, le mode couleur et le format demandés.
+
+const SIMULATED_SCAN_SCRIPT = String.raw`
+import os
+import sys
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+out_dir, stamp, pages, dpi, color_mode, fmt = sys.argv[1:7]
+sources = sys.argv[7:]
+pages = int(pages)
+dpi = int(dpi)
+
+def load_font(size):
+    for candidate in (
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+    ):
+        try:
+            return ImageFont.truetype(candidate, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+def synthetic(index):
+    width = int(8.27 * dpi)
+    height = int(11.69 * dpi)
+    img = Image.new('RGB', (width, height), 'white')
+    draw = ImageDraw.Draw(img)
+    margin = int(width * 0.08)
+    draw.rectangle([margin, margin, width - margin, height - margin], outline=(180, 180, 180), width=max(2, int(dpi / 150)))
+    draw.text((margin + int(width * 0.04), margin + int(height * 0.03)), 'EPSA Évaluation', font=load_font(int(dpi * 0.52)), fill=(16, 90, 55))
+    draw.text((margin + int(width * 0.04), margin + int(height * 0.09)), 'Copie numérisée — simulation', font=load_font(int(dpi * 0.26)), fill=(45, 45, 45))
+    y = margin + int(height * 0.16)
+    draw.line([margin, y, width - margin, y], fill=(200, 200, 200), width=2)
+    for q in range(1, 11):
+        draw.text((margin + int(width * 0.04), y + int(dpi * 0.18)), f'Question {q}', font=load_font(int(dpi * 0.22)), fill=(30, 30, 30))
+        for a in range(4):
+            cy = y + int(dpi * 0.28) + a * int(dpi * 0.26)
+            draw.ellipse([margin + int(width * 0.05), cy, margin + int(width * 0.05) + int(dpi * 0.10), cy + int(dpi * 0.10)], outline=(80, 80, 80), width=2)
+            draw.text((margin + int(width * 0.09), cy - int(dpi * 0.02)), chr(65 + a), font=load_font(int(dpi * 0.16)), fill=(90, 90, 90))
+        y += int(dpi * 1.5)
+        if y > height - margin - int(dpi * 1.2):
+            break
+    return img
+
+images = []
+for index in range(pages):
+    if sources:
+        source = sources[index % len(sources)]
+        image = Image.open(source).convert('RGB')
+    else:
+        image = synthetic(index)
+    if color_mode in ('Grayscale', 'Grayscale8'):
+        image = ImageOps.grayscale(image).convert('RGB')
+    elif color_mode in ('BlackAndWhite', 'BlackAndWhite1'):
+        gray = ImageOps.grayscale(image)
+        image = gray.point(lambda value: 0 if value < 180 else 255).convert('RGB')
+    images.append(image)
+
+if fmt == 'application/pdf':
+    output = os.path.join(out_dir, f'scan_{stamp}.pdf')
+    images[0].save(output, 'PDF', resolution=dpi, save_all=True, append_images=images[1:])
+    print(output)
+else:
+    for index, image in enumerate(images, 1):
+        output = os.path.join(out_dir, f'scan_{stamp}_p{index:02d}.jpg')
+        image.save(output, 'JPEG', quality=88)
+        print(output)
+`;
+
+function demoScanSources() {
+  const sources = [];
+  try {
+    for (const entry of fs.readdirSync(AMC_PROJECTS_DIR)) {
+      if (!/^exam_/.test(entry)) continue;
+      const scansDir = path.join(AMC_PROJECTS_DIR, entry, 'scans');
+      if (!fs.existsSync(scansDir)) continue;
+      for (const file of fs.readdirSync(scansDir)) {
+        if (/\.(jpe?g|png)$/i.test(file)) sources.push(path.join(scansDir, file));
+      }
+    }
+  } catch (_) { /* ignore */ }
+  return sources;
+}
+
+function clampInt(value, min, max, fallback) {
+  const n = Number.parseInt(value, 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function simulateScan(req, res, cfg) {
+  const dpi = clampInt(req.body?.resolution ?? req.body?.dpi ?? cfg.defaultDpi, 100, 600, 300);
+  const colorMode = req.body?.colorMode || req.body?.color || cfg.defaultColor || 'Color';
+  const format = req.body?.format || cfg.defaultFormat || 'application/pdf';
+  const requestedPages = clampInt(req.body?.pages ?? cfg.simulationPages, 1, 10, 2);
+  const pages = req.body?.duplex ? Math.min(20, requestedPages * 2) : requestedPages;
+  const stamp = Date.now();
+  const destDir = cfg.filesDir;
+
+  try {
+    fs.mkdirSync(destDir, { recursive: true });
+  } catch (error) {
+    return res.status(500).json({ error: `Cannot create output directory: ${error.message}` });
+  }
+
+  const sources = demoScanSources()
+    .sort(() => Math.random() - 0.5)
+    .slice(0, pages);
+
+  const scriptPath = path.join('/tmp', `amc_sim_scan_${stamp}.py`);
+  fs.writeFileSync(scriptPath, SIMULATED_SCAN_SCRIPT, 'utf8');
+
+  execFile(
+    'python3',
+    [scriptPath, destDir, String(stamp), String(pages), String(dpi), colorMode, format, ...sources],
+    { timeout: 60000, maxBuffer: 4 * 1024 * 1024 },
+    (error, stdout, stderr) => {
+      try { fs.unlinkSync(scriptPath); } catch (_) { /* ignore */ }
+      if (error) {
+        console.error('[Scanner/Simulation] failed:', stderr || error.message);
+        return res.status(500).json({ error: 'La simulation de numérisation a échoué.' });
+      }
+      const paths = String(stdout || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      if (!paths.length) {
+        return res.status(500).json({ error: 'Aucune page générée.' });
+      }
+      const files = paths.map((filePath) => ({
+        name: path.basename(filePath),
+        size: fs.existsSync(filePath) ? fs.statSync(filePath).size : 0,
+      }));
+      console.log(`[Scanner/Simulation] ${files.length} page(s) générée(s) — ${files.map((file) => file.name).join(', ')}`);
+      const generatedPages = format === 'application/pdf' ? pages : files.length;
+      res.json({
+        ok: true,
+        simulated: true,
+        mode: 'simulation',
+        pages: generatedPages,
+        files,
+        filename: files[0]?.name,
+      });
+    }
+  );
+}
+
 // ─── POST /api/scanner/scan ───────────────────────────────────────────────────
 // Multi-page eSCL: loops NextDocument until 404 (end of document).
 // Each page is saved locally; for multi-page PDF the pages are merged with gs.
 // Files are optionally copied to the configured SMB share.
 router.post('/scan', async (req, res) => {
   const cfg = loadSettings();
+  if (cfg.mode === 'simulation') {
+    return simulateScan(req, res, cfg);
+  }
   const {
     dpi    = cfg.defaultDpi,
     color  = cfg.defaultColor,

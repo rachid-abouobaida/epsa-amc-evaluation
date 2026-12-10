@@ -13,7 +13,7 @@ export default async function AuthLayout({
   children: ReactNode;
 }) {
   const user = await getCurrentUser();
-  if (user) redirect('/exams');
+  if (user) redirect('/dashboard');
 
   return <AuthShell>{children}</AuthShell>;
 }

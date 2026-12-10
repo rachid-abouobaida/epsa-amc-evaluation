@@ -6,6 +6,7 @@ import {
   Button,
   Tag,
   Input,
+  InputNumber,
   Select,
   Radio,
   Modal,
@@ -17,6 +18,7 @@ import {
   Spin,
   Empty,
   Popconfirm,
+  Alert,
   Typography,
 } from 'antd';
 import {
@@ -74,7 +76,7 @@ export function ScannerContent() {
     queryFn: () =>
       scannerApi
         .getStatus()
-        .catch(() => ({ online: false, ip: '192.168.130.97' })),
+        .catch(() => ({ online: false, simulation: true, model: 'Scanner de démonstration' })),
   });
 
   const { data: settingsData } = useQuery({
@@ -92,8 +94,8 @@ export function ScannerContent() {
   });
 
   const isOnline = Boolean(statusData?.online);
-  const scannerIp =
-    statusData?.ip || settingsData?.scannerIp || '192.168.130.97';
+  const isSimulation = statusData?.simulation !== false;
+  const scannerModel = statusData?.model || 'Scanner de démonstration';
 
   // Navigate folder
   const navigateTo = (crumbs: string[]) => {
@@ -187,6 +189,12 @@ export function ScannerContent() {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const selectedPreviewPath = selectedItem
+    ? currentFolder
+      ? `${currentFolder}/${selectedItem.name}`
+      : selectedItem.name
+    : null;
+
   return (
     <div className="space-y-6">
       {/* Top Bar */}
@@ -194,7 +202,7 @@ export function ScannerContent() {
         <div>
           <div className="flex items-center gap-2">
             <Typography.Title level={4} className="!mb-0">
-              Gestionnaire de Scanner HP Réseau
+              Scanner de démonstration
             </Typography.Title>
             <Tag
               color={isOnline ? 'success' : 'warning'}
@@ -206,12 +214,13 @@ export function ScannerContent() {
                 )
               }
             >
-              {isOnline ? 'En ligne' : 'Hors ligne'} ({scannerIp})
+              {isOnline ? 'Prêt' : 'Indisponible'} ·{' '}
+              {isSimulation ? 'Simulation' : scannerModel}
             </Tag>
           </div>
           <Typography.Text type="secondary" className="text-xs">
-            Pilotez les numérisations réseau HP et parcourez les scans
-            directement dans EPSA Évaluation.
+            Numérisez les copies et retrouvez-les directement dans EPSA
+            Évaluation.
           </Typography.Text>
         </div>
 
@@ -230,7 +239,14 @@ export function ScannerContent() {
             size="small"
             icon={<SettingOutlined />}
             onClick={() => {
-              settingsForm.setFieldsValue(settingsData);
+              settingsForm.setFieldsValue({
+                ...settingsData,
+                defaultColor:
+                  settingsData?.defaultColor === 'RGB24'
+                    ? 'Color'
+                    : settingsData?.defaultColor,
+                simulationPages: settingsData?.simulationPages ?? 2,
+              });
               setSettingsOpen(true);
             }}
           >
@@ -324,7 +340,7 @@ export function ScannerContent() {
           ) : viewMode === 'grid' ? (
             <div className="grid max-h-[600px] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
               {sortedFiles.map((file) => {
-                const isDir = file.type === 'dir';
+                const isDir = file.type === 'folder' || file.type === 'dir';
                 const isSelected = selectedItem?.name === file.name;
 
                 return (
@@ -369,7 +385,7 @@ export function ScannerContent() {
           ) : (
             <div className="max-h-[600px] space-y-1 overflow-y-auto">
               {sortedFiles.map((file) => {
-                const isDir = file.type === 'dir';
+                const isDir = file.type === 'folder' || file.type === 'dir';
                 const isSelected = selectedItem?.name === file.name;
 
                 return (
@@ -485,22 +501,26 @@ export function ScannerContent() {
             }
           >
             <div className="relative flex h-[520px] w-full items-center justify-center overflow-hidden rounded-lg bg-slate-900">
-              {/* Image Preview Canvas */}
-              <img
-                src={scannerApi.filePreviewUrl(
-                  currentFolder
-                    ? `${currentFolder}/${selectedItem.name}`
-                    : selectedItem.name,
-                )}
-                alt={selectedItem.name}
-                style={{
-                  transform: `rotate(${rotation}deg) scale(${zoom})`,
-                  transition: 'transform 0.2s ease',
-                  maxHeight: '100%',
-                  maxWidth: '100%',
-                  objectFit: 'contain',
-                }}
-              />
+              {selectedItem.name.toLowerCase().endsWith('.pdf') ? (
+                <iframe
+                  key={selectedItem.name}
+                  src={scannerApi.filePreviewUrl(selectedPreviewPath || selectedItem.name)}
+                  title={selectedItem.name}
+                  className="h-full w-full rounded-lg bg-white"
+                />
+              ) : (
+                <img
+                  src={scannerApi.filePreviewUrl(selectedPreviewPath || selectedItem.name)}
+                  alt={selectedItem.name}
+                  style={{
+                    transform: `rotate(${rotation}deg) scale(${zoom})`,
+                    transition: 'transform 0.2s ease',
+                    maxHeight: '100%',
+                    maxWidth: '100%',
+                    objectFit: 'contain',
+                  }}
+                />
+              )}
             </div>
           </Card>
         )}
@@ -509,30 +529,68 @@ export function ScannerContent() {
       {/* Settings Modal */}
       <Modal
         open={settingsOpen}
-        title="Configuration du scanner HP Réseau"
+        title="Configuration de la numérisation"
         onCancel={() => setSettingsOpen(false)}
         onOk={() => settingsForm.submit()}
+        okText="Enregistrer"
+        cancelText="Annuler"
         destroyOnHidden
       >
+        <Alert
+          type="info"
+          showIcon
+          className="!mb-4"
+          title="Scanner simulé"
+          description="Aucun matériel n’est requis : les pages sont générées à partir des copies de démonstration."
+        />
         <Form
           form={settingsForm}
           layout="vertical"
           onFinish={handleSaveSettings}
-          className="mt-4"
+          className="mt-2"
         >
-          <Form.Item
-            name="scannerIp"
-            label="Adresse IP du Scanner"
-            rules={[{ required: true, message: "L'adresse IP est requise" }]}
-          >
-            <Input placeholder="Ex: 192.168.130.97" />
-          </Form.Item>
-          <Form.Item name="scannerPort" label="Port réseau (par défaut 8289)">
-            <Input placeholder="8289" />
-          </Form.Item>
-          <Form.Item name="filesDir" label="Dossier de stockage des scans">
-            <Input placeholder="/scanner-files" />
-          </Form.Item>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="defaultDpi" label="Résolution par défaut">
+                <Select
+                  options={[
+                    { value: 150, label: '150 DPI (Rapide)' },
+                    { value: 200, label: '200 DPI (Standard)' },
+                    { value: 300, label: '300 DPI (Recommandé)' },
+                    { value: 600, label: '600 DPI (Haute précision)' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="defaultColor" label="Mode couleur">
+                <Select
+                  options={[
+                    { value: 'Color', label: 'Couleur 24-bit' },
+                    { value: 'Grayscale', label: 'Niveaux de gris' },
+                    { value: 'BlackAndWhite', label: 'Noir et blanc' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="defaultFormat" label="Format de sortie">
+                <Select
+                  options={[
+                    { value: 'application/pdf', label: 'PDF multipage' },
+                    { value: 'image/jpeg', label: 'Images JPEG' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="simulationPages" label="Pages par numérisation">
+                <InputNumber min={1} max={10} className="!w-full" />
+              </Form.Item>
+            </Col>
+          </Row>
         </Form>
       </Modal>
 
@@ -542,16 +600,23 @@ export function ScannerContent() {
         title={
           <div className="flex items-center gap-2">
             <ScanOutlined className="text-emerald-600" />
-            <span>Lancer une numérisation directe</span>
+            <span>Lancer une numérisation</span>
           </div>
         }
         onCancel={() => setScanDialogOpen(false)}
         onOk={() => scanForm.submit()}
         confirmLoading={scanning}
-        okText="Démarrer la numérisation"
+        okText="Lancer la numérisation"
         cancelText="Annuler"
         destroyOnHidden
       >
+        <Alert
+          type="info"
+          showIcon
+          className="!mb-4"
+          title="Mode simulation"
+          description="Les pages générées proviennent des copies de démonstration disponibles dans EPSA Évaluation."
+        />
         <Form
           form={scanForm}
           layout="vertical"
@@ -560,21 +625,41 @@ export function ScannerContent() {
             resolution: 300,
             colorMode: 'Color',
             duplex: false,
+            pages: 2,
+            format: 'application/pdf',
           }}
           onFinish={handleStartScan}
-          className="mt-4"
+          className="mt-2"
         >
-          <Form.Item name="source" label="Source d'alimentation">
+          <Form.Item name="source" label="Source d’alimentation">
             <Select
               options={[
                 {
                   value: 'ADF',
-                  label: 'Chargeur automatique de documents (ADF)',
+                  label: 'Chargeur automatique (simulé)',
                 },
-                { value: 'Platen', label: 'Vitre d’exposition (Platen)' },
+                { value: 'Platen', label: 'Vitre d’exposition (simulée)' },
               ]}
             />
           </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="pages" label="Nombre de pages">
+                <InputNumber min={1} max={10} className="!w-full" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="format" label="Format de sortie">
+                <Select
+                  options={[
+                    { value: 'application/pdf', label: 'PDF multipage' },
+                    { value: 'image/jpeg', label: 'Images JPEG' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
           <Row gutter={16}>
             <Col span={12}>
@@ -596,7 +681,7 @@ export function ScannerContent() {
                   options={[
                     { value: 'Color', label: 'Couleur 24-bit' },
                     { value: 'Grayscale', label: 'Niveaux de gris' },
-                    { value: 'BlackAndWhite1', label: 'Noir et Blanc' },
+                    { value: 'BlackAndWhite', label: 'Noir et blanc' },
                   ]}
                 />
               </Form.Item>

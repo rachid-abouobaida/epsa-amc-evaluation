@@ -370,7 +370,7 @@ export const resultApi = {
   },
 };
 
-// ─── Scanner HP ───────────────────────────────────────────────────────────────
+// ─── Numérisation ─────────────────────────────────────────────────────────────
 export const scannerApi = {
   getSettings: () => request<any>('/scanner/settings'),
   updateSettings: (data: any) =>

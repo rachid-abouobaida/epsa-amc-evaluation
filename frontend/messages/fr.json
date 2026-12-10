@@ -99,7 +99,7 @@
     "documentation": "Documentation",
     "exams": "Examens",
     "newExam": "Nouvel examen",
-    "scanner": "Scanner HP"
+    "scanner": "Numérisation"
   },
   "app": {
     "searchPlaceholder": "Rechercher une page, un utilisateur…",
@@ -880,8 +880,8 @@
     }
   },
   "scanner": {
-    "pageTitle": "Scanner HP ScanJet",
-    "pageSubtitle": "Numérisation via eSCL – HP ScanJet Enterprise Flow N6600",
+    "pageTitle": "Scanner de démonstration",
+    "pageSubtitle": "Numérisation simulée des copies",
     "settings": "Paramètres",
     "settingsTitle": "Configuration du scanner",
     "settingsSaved": "Paramètres enregistrés",

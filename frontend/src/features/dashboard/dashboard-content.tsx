@@ -72,6 +72,36 @@ export function DashboardContent() {
         }
       />
 
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-500 p-6 text-white shadow-sm">
+        <div className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
+        <p className="text-[11px] font-semibold tracking-[0.22em] text-emerald-100 uppercase">
+          EPSA Évaluation
+        </p>
+        <h2 className="mt-2 max-w-2xl text-2xl font-bold tracking-tight">
+          Bienvenue dans votre espace d’évaluation
+        </h2>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-emerald-50/90">
+          Pilotez les examens, numérisez les copies et suivez les résultats
+          depuis un seul tableau de bord.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/exams">
+            <Button className="!border-white/30 !bg-white !font-medium !text-emerald-800 hover:!border-white hover:!bg-emerald-50">
+              Voir les examens
+            </Button>
+          </Link>
+          <Link href="/scanner">
+            <Button
+              ghost
+              className="!border-white/40 !font-medium !text-white hover:!border-white hover:!text-white"
+            >
+              Numériser des copies
+            </Button>
+          </Link>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Examens"

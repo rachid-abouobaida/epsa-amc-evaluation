@@ -34,6 +34,12 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     labelKey: 'sections.evaluation',
     items: [
       {
+        id: 'dashboard',
+        href: '/dashboard',
+        labelKey: 'dashboard',
+        icon: 'dashboard',
+      },
+      {
         id: 'exams',
         href: '/exams',
         labelKey: 'exams',

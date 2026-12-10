@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { ScannerContent } from '@/features/scanner/scanner-content';
 
 export const metadata: Metadata = {
-  title: 'Scanner HP — EPSA Évaluation',
+  title: 'Scanner — EPSA Évaluation',
   description:
-    'Gestionnaire de scanner HP réseau et explorateur de numérisations',
+    'Numérisation simulée et explorateur de scans',
 };
 
 export default function ScannerPage() {

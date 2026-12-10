@@ -79,6 +79,14 @@ docker compose -f docker-compose.prod.yml exec -e DEMO_CONCOURS_SKIP_BUILD=1 \
 Résultat attendu : 100 copies notées, moyenne autour de 11/20, 400 pages
 scannées, 100 copies annotées et un PDF global `annotated/all_corrected.pdf`.
 
+### Numérisation simulée
+
+Le module **Numérisation** ne nécessite aucun scanner physique. Il génère des
+pages à partir des copies de démonstration déjà présentes dans le projet de
+concours, ou crée une page de démonstration si aucune copie n'est disponible.
+Les options de résolution, de couleur, de recto-verso et de format (PDF ou
+JPEG) sont appliquées lors de la génération.
+
 ### Version minimaliste (sans Ollama)
 
 Pour démarrer une version portable/minimaliste sans le service `ollama` :
