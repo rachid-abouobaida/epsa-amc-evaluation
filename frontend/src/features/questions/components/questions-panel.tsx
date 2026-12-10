@@ -425,14 +425,6 @@ export function QuestionsPanel({
               label="points au barème"
             />
             <div className="flex-1" />
-            <Tooltip title="Importer des questions au format JSON">
-              <Button
-                icon={<FileTextOutlined />}
-                onClick={() => setJsonModalOpen(true)}
-              >
-                JSON
-              </Button>
-            </Tooltip>
             <Button
               className="transition-transform duration-200 hover:-translate-y-0.5"
               type="primary"
@@ -480,8 +472,8 @@ export function QuestionsPanel({
                   Aucune question pour le moment
                 </div>
                 <div className="mt-1 mb-4 max-w-xs text-xs text-slate-500">
-                  Rédigez votre première question, importez un JSON ou laissez
-                  le Studio IA les générer à partir de vos cours.
+                  Rédigez votre première question ou laissez le Studio IA les
+                  générer à partir de vos cours.
                 </div>
                 <Button
                   type="primary"

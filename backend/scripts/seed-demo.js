@@ -52,14 +52,39 @@ const CONCOURS_NOMS = [
   'EL FASSI', 'EL IDRISSI', 'EL MANSOURI', 'EL OUALI', 'HAFIDI',
   'IDRISSI', 'KETTANI', 'LAKHDAR', 'MANSOURI', 'NAJMI',
   'OUAZZANI', 'SAIDI', 'TAHIRI', 'ZAHRAOUI', 'ZIANI',
+  'AIT ALI', 'AZIZI', 'BAKKALI', 'BELGHITI', 'BENNIS',
+  'BOUHLAL', 'CHAKIR', 'CHRAIBI', 'DRISSI', 'FADILI',
+  'GHALI', 'HAMDAOU', 'IRAQI', 'JABRI', 'KADIRI',
+  'KABBAJ', 'LAMRANI', 'LAHLOU', 'MERNISSI', 'NACIRI',
+  'OUALI', 'RAHMANI', 'SABRI', 'TAZI', 'ZAID',
 ];
-const CONCOURS_PRENOMS = ['Yassine', 'Salma', 'Omar', 'Noura'];
 
-const STUDENTS_CONCOURS = Array.from({ length: 100 }, (_, i) => [
-  CONCOURS_NOMS[i % CONCOURS_NOMS.length],
-  CONCOURS_PRENOMS[Math.floor(i / CONCOURS_NOMS.length)],
-  `EPSA-2026-${String(i + 1).padStart(3, '0')}`,
-]);
+const CONCOURS_PRENOMS = [
+  'Yassine', 'Salma', 'Omar', 'Noura', 'Mehdi',
+  'Khadija', 'Youssef', 'Amina', 'Adil', 'Imane',
+  'Hamza', 'Anas', 'Sara', 'Mohamed', 'Ayoub',
+  'Lina', 'Reda', 'Hajar', 'Ilyas', 'Meryem',
+  'Othmane', 'Aya', 'Amine', 'Nisrine', 'Bilal',
+  'Soukaina', 'Karim', 'Chaimae', 'Hicham', 'Ikram',
+  'Abdelilah', 'Rim', 'Aymane', 'Safaa', 'Zakaria',
+  'Ahlam', 'Younes', 'Ghita', 'Iliass', 'Kenza',
+  'Rachid', 'Asmae', 'Soufiane', 'Hind', 'Nabil',
+  'Loubna', 'Tarik', 'Sanae', 'Walid', 'Nada',
+];
+
+// 100 combinaisons uniques : chaque prénom et chaque nom n'apparaît que
+// deux fois au maximum, avec des associations variées.
+const STUDENTS_CONCOURS = Array.from({ length: 100 }, (_, i) => {
+  const firstIndex = i % CONCOURS_PRENOMS.length;
+  const lastIndex =
+    (i + Math.floor(i / CONCOURS_PRENOMS.length) * 17) %
+    CONCOURS_NOMS.length;
+  return [
+    CONCOURS_NOMS[lastIndex],
+    CONCOURS_PRENOMS[firstIndex],
+    `EPSA-2026-${String(i + 1).padStart(3, '0')}`,
+  ];
+});
 
 const QUESTIONS_CONCOURS = [
   ['Quelle est la dérivée de f(x) = x³ ?', ['3x²', true], ['x²', false], ['3x', false], ['x⁴/4', false]],
