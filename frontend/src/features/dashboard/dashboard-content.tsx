@@ -253,28 +253,6 @@ export function DashboardContent() {
               ))}
             </div>
           </Card>
-
-          <Card
-            title="Moteur d’évaluation"
-            className="border-emerald-200/70 bg-emerald-50/50 shadow-xs dark:border-emerald-900/50 dark:bg-emerald-950/20"
-          >
-            <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
-              Correction optique automatisée
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-emerald-800/80 dark:text-emerald-200/80">
-              Solution open source pour générer les sujets, scanner les copies
-              et calculer les notes automatiquement.
-            </p>
-            <a
-              href="https://www.auto-multiple-choice.net/"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline dark:text-emerald-200"
-            >
-              Documentation du moteur
-              <ArrowRightOutlined className="text-[10px]" />
-            </a>
-          </Card>
         </div>
       </div>
     </div>
