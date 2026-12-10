@@ -151,8 +151,8 @@ services:
       dockerfile: Dockerfile
       target: runner
       args:
-        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://amc.epsa-agadir.com}
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://amc.epsa-agadir.com/api}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://evaluation.epsa-agadir.com}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://evaluation.epsa-agadir.com/api}
         NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-true}
     container_name: amc_frontend
     restart: unless-stopped
@@ -161,8 +161,8 @@ services:
       PORT: 6767
       HOSTNAME: "0.0.0.0"
       BACKEND_INTERNAL_URL: http://backend:4000/api
-      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://amc.epsa-agadir.com}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://amc.epsa-agadir.com/api}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://evaluation.epsa-agadir.com}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://evaluation.epsa-agadir.com/api}
       NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-true}
       OIDC_SESSION_SECRET: ${OIDC_SESSION_SECRET:?OIDC_SESSION_SECRET is required}
       NEXT_TELEMETRY_DISABLED: "1"

@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "tagline": "Plateforme d’évaluation et de correction automatisées",
   "description": "Système d’information, d’évaluation et de correction automatisées des examens — EPSA Agadir.",
-  "domain": "https://amc.epsa-agadir.com",
+  "domain": "https://evaluation.epsa-agadir.com",
   "supportEmail": "contact@epsa.ac.ma",
   "apiPrefix": "/api/backend",
   "languages": {
