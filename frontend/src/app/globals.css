@@ -46,6 +46,8 @@
   --color-foreground: var(--foreground);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: color-mix(in srgb, var(--accent) 86%, black);
 }
 
 @layer base {

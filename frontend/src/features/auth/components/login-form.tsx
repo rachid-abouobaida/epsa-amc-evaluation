@@ -6,7 +6,16 @@ import {
   QuestionCircleOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Card, Divider, Modal, Tag, Typography } from 'antd';
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Divider,
+  Modal,
+  Tag,
+  Typography,
+} from 'antd';
 import type { ISchema } from '@formily/json-schema';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -42,7 +51,7 @@ export interface LoginFormProps {
 type FailureCode = 'invalid-credentials' | 'missing-config' | 'unexpected';
 
 /**
- * Institutional Sign-in Form for IAV Agadir Backoffice.
+ * Institutional Sign-in Form for EPSA Évaluation.
  *
  * Uses Formily for schema-driven validation and a Server Action for authentication.
  * Credentials are processed exclusively server-side with HTTP-only cookies.
@@ -62,6 +71,7 @@ export function LoginForm({
 
   const [pending, setPending] = useState<'password' | 'sso' | null>(null);
   const [failure, setFailure] = useState<FailureCode | null>(null);
+  const [remember, setRemember] = useState(true);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
 
   const schema = useMemo<ISchema>(() => {
@@ -103,13 +113,6 @@ export function LoginForm({
             minLengthRule(8, v('password')),
           ],
         },
-        remember: {
-          type: 'boolean',
-          title: s('remember'),
-          default: true,
-          'x-decorator': 'FormItem',
-          'x-component': 'Checkbox',
-        },
       },
     };
   }, [t, tValidation]);
@@ -130,7 +133,7 @@ export function LoginForm({
     const result = await signInWithPassword({
       email: String(values.email ?? ''),
       password: String(values.password ?? ''),
-      remember: Boolean(values.remember),
+      remember,
       returnTo,
     });
     setPending(null);
@@ -157,19 +160,19 @@ export function LoginForm({
   return (
     <>
       <Card
-        className="border-slate-200/80 shadow-sm dark:border-slate-800 dark:bg-slate-900/90"
-        styles={{ body: { padding: '20px 24px' } }}
+        className="border-slate-200/80 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-black/20"
+        styles={{ body: { padding: '24px 26px' } }}
       >
-        <div className="mb-4">
+        <div className="mb-5">
           <Typography.Title
             level={3}
-            className="!mb-1 !text-xl !font-bold tracking-tight"
+            className="!mb-1 !text-2xl !font-bold tracking-tight"
           >
             {t('signInTitle')}
           </Typography.Title>
           <Typography.Paragraph
             type="secondary"
-            className="!mb-0 !text-xs !leading-relaxed"
+            className="!mb-0 !text-sm !leading-relaxed"
           >
             {t('signInSubtitle')}
           </Typography.Paragraph>
@@ -180,7 +183,7 @@ export function LoginForm({
             type="info"
             showIcon
             className="!mb-3"
-            message={t('signOut')}
+            title={t('signedOutNotice')}
             description={t('sessionExpired')}
           />
         ) : null}
@@ -190,7 +193,7 @@ export function LoginForm({
             type="error"
             showIcon
             className="!mb-3"
-            message={t('errorTitle')}
+            title={t('errorTitle')}
             description={errorMessage}
           />
         ) : null}
@@ -198,33 +201,39 @@ export function LoginForm({
         <SchemaForm
           apiRef={apiRef}
           schema={schema}
-          initialValues={{ remember: true }}
+          initialValues={{}}
           onSubmit={submitPassword}
         />
 
-        <Button
-          block
-          size="large"
-          type="primary"
-          className="!mt-1 !h-10 !border-emerald-700 !bg-emerald-700 !text-sm !font-medium shadow-xs hover:!border-emerald-800 hover:!bg-emerald-800"
-          loading={pending === 'password'}
-          onClick={() => apiRef.current?.submit()}
-        >
-          {pending === 'password' ? t('submitting') : t('submit')}
-        </Button>
-
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <Checkbox
+            checked={remember}
+            onChange={(event) => setRemember(event.target.checked)}
+            className="!text-[12px] whitespace-nowrap"
+          >
+            {t('remember')}
+          </Checkbox>
           <Button
             type="link"
             size="small"
             icon={<QuestionCircleOutlined />}
             onClick={() => setHelpModalOpen(true)}
-            className="!px-0 !text-xs !text-slate-500 hover:!text-emerald-700 dark:!text-slate-400"
+            className="!px-0 !text-[12px] whitespace-nowrap !text-slate-500 hover:!text-accent dark:!text-slate-400"
           >
             {t('forgot')}
           </Button>
-          <span className="text-[11px] text-slate-400">TLS 1.3 Sécurisé</span>
         </div>
+
+        <Button
+          block
+          size="large"
+          type="primary"
+          className="!h-11 !border-accent !bg-accent !text-sm !font-medium shadow-xs hover:!border-accent-soft hover:!bg-accent-strong"
+          loading={pending === 'password'}
+          onClick={() => apiRef.current?.submit()}
+        >
+          {pending === 'password' ? t('submitting') : t('submit')}
+        </Button>
 
         {ssoEnabled ? (
           <>
@@ -245,18 +254,18 @@ export function LoginForm({
         ) : null}
 
         {demoEnabled ? (
-          <div className="mt-3.5 rounded-lg border border-dashed border-emerald-600/30 bg-emerald-50/30 p-2.5 dark:border-emerald-500/30 dark:bg-emerald-950/20">
-            <div className="mb-2 flex items-center justify-between">
-              <Tag
-                color="success"
-                className="!m-0 !border-emerald-300 !text-[10px] !font-semibold dark:!border-emerald-800"
-              >
+          <div className="mt-3.5 rounded-lg border border-dashed border-accent/30 bg-accent-soft/30 p-2.5 dark:border-accent/30 dark:bg-accent-soft/20">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <Tag color="success" className="!m-0 !text-[11px] !font-semibold">
                 {t('demoTitle')}
               </Tag>
               <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
                 EPSA Agadir
               </span>
             </div>
+            <p className="mb-2 text-[11px] text-slate-600 dark:text-slate-300">
+              {t('demoHint')}
+            </p>
             <div className="grid grid-cols-2 gap-1.5">
               {DEMO_ACCOUNTS.slice(0, 4).map((account) => {
                 const roleLabel =
@@ -276,19 +285,18 @@ export function LoginForm({
                       apiRef.current?.setValues({
                         email: account.email,
                         password: account.password,
-                        remember: true,
                       })
                     }
                     className={cn(
                       'flex items-center justify-between rounded-md border border-slate-200/90 bg-white px-2 py-1.5 text-start transition-all',
-                      'hover:border-emerald-600 hover:shadow-xs active:scale-[0.98]',
-                      'dark:border-slate-800 dark:bg-slate-800/80 dark:hover:border-emerald-500',
+                      'hover:border-accent hover:shadow-xs active:scale-[0.98]',
+                      'dark:border-slate-800 dark:bg-slate-800/80 dark:hover:border-accent',
                     )}
                   >
                     <span className="truncate text-[11px] font-medium text-slate-800 dark:text-slate-100">
                       {roleLabel}
                     </span>
-                    <span className="ms-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+                    <span className="ms-1 text-[10px] text-accent">
                       →
                     </span>
                   </button>
@@ -308,14 +316,14 @@ export function LoginForm({
             key="close"
             type="primary"
             onClick={() => setHelpModalOpen(false)}
-            className="!bg-emerald-700"
+            className="!bg-accent"
           >
             Fermer
           </Button>,
         ]}
         title={
           <div className="flex items-center gap-2 text-slate-900 dark:text-white">
-            <SafetyCertificateOutlined className="text-emerald-600" />
+            <SafetyCertificateOutlined className="text-accent" />
             <span>{t('forgotModalTitle')}</span>
           </div>
         }
@@ -330,7 +338,7 @@ export function LoginForm({
               📧 Email :{' '}
               <a
                 href="mailto:contact@epsa.ac.ma"
-                className="text-emerald-600 underline"
+                className="text-accent underline"
               >
                 contact@epsa.ac.ma
               </a>

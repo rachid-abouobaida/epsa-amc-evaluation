@@ -42,13 +42,15 @@ export interface BrandProps {
   /** Hides the wordmark (collapsed rail). */
   compact?: boolean;
   className?: string;
+  /** White tile behind the seal, for dark or photographic backgrounds. */
+  solid?: boolean;
 }
 
 /** Logo + wordmark, as shown at the top of the sidebar and on auth screens. */
-export function Brand({ compact = false, className }: BrandProps) {
+export function Brand({ compact = false, className, solid = false }: BrandProps) {
   return (
     <span className={cn('flex items-center gap-2.5', className)}>
-      <BrandMark size={34} />
+      <BrandMark size={34} solid={solid} />
       {!compact ? (
         <span className="flex flex-col leading-tight">
           <span className="text-[14px] font-bold tracking-tight text-inherit">
