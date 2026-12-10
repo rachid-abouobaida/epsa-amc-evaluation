@@ -196,7 +196,7 @@ import os
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-out_dir, stamp, pages, dpi, color_mode, fmt = sys.argv[1:7]
+out_dir, prefix, pages, dpi, color_mode, fmt = sys.argv[1:7]
 sources = sys.argv[7:]
 pages = int(pages)
 dpi = int(dpi)
@@ -249,12 +249,12 @@ for index in range(pages):
     images.append(image)
 
 if fmt == 'application/pdf':
-    output = os.path.join(out_dir, f'scan_{stamp}.pdf')
+    output = os.path.join(out_dir, f'{prefix}.pdf')
     images[0].save(output, 'PDF', resolution=dpi, save_all=True, append_images=images[1:])
     print(output)
 else:
     for index, image in enumerate(images, 1):
-        output = os.path.join(out_dir, f'scan_{stamp}_p{index:02d}.jpg')
+        output = os.path.join(out_dir, f'{prefix}_p{index:02d}.jpg')
         image.save(output, 'JPEG', quality=88)
         print(output)
 `;
@@ -274,10 +274,90 @@ function demoScanSources() {
   return sources;
 }
 
+/**
+ * Regroupe les pages de démonstration par copie (copie-001-page-1.jpg, etc.)
+ * pour qu'un lot numérise des copies cohérentes plutôt que des pages isolées.
+ */
+function demoSourceCopies() {
+  const groups = new Map();
+  for (const source of demoScanSources()) {
+    const match = /copie-(\d+)-page-(\d+)\.(jpe?g|png)$/i.exec(path.basename(source));
+    if (!match) continue;
+    const key = match[1];
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ page: Number(match[2]), path: source });
+  }
+  return [...groups.values()]
+    .map((pages) => pages.sort((a, b) => a.page - b.page).map((entry) => entry.path))
+    .filter((pages) => pages.length > 0);
+}
+
 function clampInt(value, min, max, fallback) {
   const n = Number.parseInt(value, 10);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, n));
+}
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function generateSimulatedDocument({
+  destDir,
+  prefix,
+  pages,
+  dpi,
+  colorMode,
+  format,
+  sources,
+}) {
+  return new Promise((resolve, reject) => {
+    try {
+      fs.mkdirSync(destDir, { recursive: true });
+    } catch (error) {
+      return reject(new Error(`Cannot create output directory: ${error.message}`));
+    }
+
+    const safePrefix = String(prefix).replace(/[^a-z0-9_-]/gi, '_');
+    const scriptPath = path.join(
+      '/tmp',
+      `amc_sim_${safePrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.py`
+    );
+    fs.writeFileSync(scriptPath, SIMULATED_SCAN_SCRIPT, 'utf8');
+
+    execFile(
+      'python3',
+      [
+        scriptPath,
+        destDir,
+        safePrefix,
+        String(pages),
+        String(dpi),
+        colorMode,
+        format,
+        ...(sources || []),
+      ],
+      { timeout: 120000, maxBuffer: 8 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        try { fs.unlinkSync(scriptPath); } catch (_) { /* ignore */ }
+        if (error) {
+          console.error('[Scanner/Simulation] failed:', stderr || error.message);
+          return reject(new Error('La simulation de numérisation a échoué.'));
+        }
+        const files = String(stdout || '')
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((filePath) => ({
+            path: filePath,
+            name: path.basename(filePath),
+            size: fs.existsSync(filePath) ? fs.statSync(filePath).size : 0,
+          }));
+        if (!files.length) return reject(new Error('Aucune page générée.'));
+        resolve(files);
+      }
+    );
+  });
 }
 
 function simulateScan(req, res, cfg) {
@@ -288,53 +368,152 @@ function simulateScan(req, res, cfg) {
   const pages = req.body?.duplex ? Math.min(20, requestedPages * 2) : requestedPages;
   const stamp = Date.now();
   const destDir = cfg.filesDir;
-
-  try {
-    fs.mkdirSync(destDir, { recursive: true });
-  } catch (error) {
-    return res.status(500).json({ error: `Cannot create output directory: ${error.message}` });
-  }
-
   const sources = demoScanSources()
     .sort(() => Math.random() - 0.5)
     .slice(0, pages);
 
-  const scriptPath = path.join('/tmp', `amc_sim_scan_${stamp}.py`);
-  fs.writeFileSync(scriptPath, SIMULATED_SCAN_SCRIPT, 'utf8');
-
-  execFile(
-    'python3',
-    [scriptPath, destDir, String(stamp), String(pages), String(dpi), colorMode, format, ...sources],
-    { timeout: 60000, maxBuffer: 4 * 1024 * 1024 },
-    (error, stdout, stderr) => {
-      try { fs.unlinkSync(scriptPath); } catch (_) { /* ignore */ }
-      if (error) {
-        console.error('[Scanner/Simulation] failed:', stderr || error.message);
-        return res.status(500).json({ error: 'La simulation de numérisation a échoué.' });
-      }
-      const paths = String(stdout || '')
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean);
-      if (!paths.length) {
-        return res.status(500).json({ error: 'Aucune page générée.' });
-      }
-      const files = paths.map((filePath) => ({
-        name: path.basename(filePath),
-        size: fs.existsSync(filePath) ? fs.statSync(filePath).size : 0,
-      }));
-      console.log(`[Scanner/Simulation] ${files.length} page(s) générée(s) — ${files.map((file) => file.name).join(', ')}`);
+  generateSimulatedDocument({
+    destDir,
+    prefix: `scan_${stamp}`,
+    pages,
+    dpi,
+    colorMode,
+    format,
+    sources,
+  })
+    .then((files) => {
       const generatedPages = format === 'application/pdf' ? pages : files.length;
+      console.log(`[Scanner/Simulation] ${generatedPages} page(s) générée(s) — ${files.map((file) => file.name).join(', ')}`);
       res.json({
         ok: true,
         simulated: true,
         mode: 'simulation',
         pages: generatedPages,
-        files,
+        files: files.map(({ name, size }) => ({ name, size })),
         filename: files[0]?.name,
       });
+    })
+    .catch((error) => {
+      res.status(500).json({ error: error.message || 'La simulation de numérisation a échoué.' });
+    });
+}
+
+// ─── Lots de numérisation en temps réel ──────────────────────────────────────
+const batchJobs = new Map();
+let activeBatchId = null;
+let lastBatchId = null;
+
+function serializeBatch(job) {
+  const now = job.finishedAt || Date.now();
+  const elapsedMs = Math.max(0, now - job.startedAt);
+  const remainingPages = Math.max(0, job.totalPages - job.pagesDone);
+  const etaMs = job.status === 'running' ? remainingPages * job.speedMs : 0;
+  const throughput =
+    elapsedMs > 0 ? Math.round((job.pagesDone / (elapsedMs / 1000)) * 60) : 0;
+  return {
+    id: job.id,
+    status: job.status,
+    folder: job.folder,
+    copies: job.copies,
+    pagesPerCopy: job.pagesPerCopy,
+    totalPages: job.totalPages,
+    pagesDone: job.pagesDone,
+    copiesDone: job.copiesDone,
+    currentCopy: job.currentCopy,
+    currentPage: job.currentPage,
+    progress: job.totalPages
+      ? Math.min(100, Math.round((job.pagesDone / job.totalPages) * 100))
+      : 0,
+    speedMs: job.speedMs,
+    startedAt: job.startedAt,
+    finishedAt: job.finishedAt,
+    elapsedMs,
+    etaMs,
+    throughput,
+    error: job.error,
+    files: job.files.slice(-40).map(({ path: _path, ...file }) => file),
+  };
+}
+
+async function runBatch(job, cfg) {
+  const sourceCopies = demoSourceCopies();
+  const flatSources = demoScanSources();
+
+  try {
+    for (let copy = 1; copy <= job.copies; copy++) {
+      if (job.cancelRequested) {
+        job.status = 'cancelled';
+        break;
+      }
+
+      job.currentCopy = copy;
+      job.currentPage = 1;
+      const sourceGroup =
+        sourceCopies.length > 0
+          ? sourceCopies[(copy - 1) % sourceCopies.length]
+          : [];
+      const copySources = [];
+
+      for (let page = 1; page <= job.pagesPerCopy; page++) {
+        if (job.cancelRequested) {
+          job.status = 'cancelled';
+          break;
+        }
+        await delay(job.speedMs);
+        job.pagesDone += 1;
+        job.currentPage = page;
+
+        if (sourceGroup.length > 0) {
+          copySources.push(sourceGroup[(page - 1) % sourceGroup.length]);
+        } else if (flatSources.length > 0) {
+          copySources.push(
+            flatSources[(job.pagesDone - 1) % flatSources.length]
+          );
+        }
+      }
+
+      if (job.cancelRequested) {
+        job.status = 'cancelled';
+        break;
+      }
+
+      const prefix = `copie-${String(copy).padStart(3, '0')}`;
+      const files = await generateSimulatedDocument({
+        destDir: job.folderPath,
+        prefix,
+        pages: job.pagesPerCopy,
+        dpi: job.dpi,
+        colorMode: job.colorMode,
+        format: job.format,
+        sources: copySources,
+      });
+
+      for (const file of files) {
+        job.files.push({
+          name: file.name,
+          size: file.size,
+          copy,
+        });
+      }
+      job.copiesDone = copy;
+      // Petit temps de reprise du chargeur entre deux copies.
+      await delay(Math.min(350, Math.round(job.speedMs / 2)));
     }
-  );
+  } catch (error) {
+    job.status = 'error';
+    job.error = error.message || 'Erreur pendant la numérisation du lot.';
+    console.error('[Scanner/Batch] failed:', error);
+  } finally {
+    job.finishedAt = Date.now();
+    if (job.status === 'running' || job.status === 'cancelling') {
+      job.status = job.cancelRequested ? 'cancelled' : 'completed';
+    }
+    if (activeBatchId === job.id) activeBatchId = null;
+    lastBatchId = job.id;
+    console.log(
+      `[Scanner/Batch] ${job.id} ${job.status} — ${job.pagesDone}/${job.totalPages} pages, ${job.copiesDone}/${job.copies} copies`
+    );
+  }
 }
 
 // ─── POST /api/scanner/scan ───────────────────────────────────────────────────
@@ -515,6 +694,114 @@ router.post('/scan', async (req, res) => {
   });
 });
 
+// ─── Lots de numérisation en temps réel ──────────────────────────────────────
+router.post('/batch', (req, res) => {
+  const cfg = loadSettings();
+  if (cfg.mode !== 'simulation') {
+    return res
+      .status(400)
+      .json({ error: 'Le scan en lot est disponible en mode simulation.' });
+  }
+
+  if (activeBatchId) {
+    const active = batchJobs.get(activeBatchId);
+    if (active && ['running', 'cancelling'].includes(active.status)) {
+      return res.status(409).json({
+        error: 'Un lot est déjà en cours de numérisation.',
+        job: serializeBatch(active),
+      });
+    }
+  }
+
+  const copies = clampInt(req.body?.copies, 1, 100, 25);
+  const pagesPerCopy = clampInt(req.body?.pagesPerCopy, 1, 8, 4);
+  const speedMs = clampInt(req.body?.speedMs, 50, 2000, 900);
+  const format =
+    req.body?.format === 'image/jpeg' ? 'image/jpeg' : 'application/pdf';
+  const dpi = clampInt(
+    req.body?.resolution ?? req.body?.dpi ?? cfg.defaultDpi,
+    100,
+    600,
+    300
+  );
+  const colorMode = req.body?.colorMode || cfg.defaultColor || 'Color';
+
+  const folder = `lot-${new Date()
+    .toISOString()
+    .slice(0, 19)
+    .replace(/[:T]/g, '-')}`;
+  const folderPath = path.join(cfg.filesDir, folder);
+  try {
+    fs.mkdirSync(folderPath, { recursive: true });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ error: `Impossible de créer le dossier du lot : ${error.message}` });
+  }
+
+  const job = {
+    id: `batch_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    status: 'running',
+    folder,
+    folderPath,
+    copies,
+    pagesPerCopy,
+    totalPages: copies * pagesPerCopy,
+    pagesDone: 0,
+    copiesDone: 0,
+    currentCopy: 1,
+    currentPage: 1,
+    speedMs,
+    dpi,
+    colorMode,
+    format,
+    startedAt: Date.now(),
+    finishedAt: null,
+    cancelRequested: false,
+    error: null,
+    files: [],
+  };
+
+  batchJobs.set(job.id, job);
+  activeBatchId = job.id;
+  lastBatchId = job.id;
+  void runBatch(job, cfg);
+
+  res.status(202).json({ ok: true, job: serializeBatch(job) });
+});
+
+router.get('/batch/active', (_req, res) => {
+  const active = activeBatchId ? batchJobs.get(activeBatchId) : null;
+  const last =
+    lastBatchId && lastBatchId !== activeBatchId
+      ? batchJobs.get(lastBatchId)
+      : null;
+  res.json({
+    ok: true,
+    job: active ? serializeBatch(active) : last ? serializeBatch(last) : null,
+  });
+});
+
+router.get('/batch/:jobId', (req, res) => {
+  const job = batchJobs.get(req.params.jobId);
+  if (!job) return res.status(404).json({ error: 'Lot introuvable.' });
+  res.json({ ok: true, job: serializeBatch(job) });
+});
+
+router.post('/batch/:jobId/cancel', (req, res) => {
+  const job = batchJobs.get(req.params.jobId);
+  if (!job) return res.status(404).json({ error: 'Lot introuvable.' });
+  if (job.status !== 'running') {
+    return res.status(409).json({
+      error: 'Ce lot n’est plus en cours de numérisation.',
+      job: serializeBatch(job),
+    });
+  }
+  job.cancelRequested = true;
+  job.status = 'cancelling';
+  res.json({ ok: true, job: serializeBatch(job) });
+});
+
 // ─── GET /api/scanner/files ───────────────────────────────────────────────────
 // Query param: ?folder=subdir  (relative to filesDir, empty = root)
 router.get('/files', (_req, res) => {
@@ -597,6 +884,34 @@ router.delete('/folders', (req, res) => {
   if (!fs.existsSync(target)) return res.status(404).json({ error: 'Folder not found' });
   fs.rmSync(target, { recursive: true, force: true });
   res.json({ ok: true });
+});
+
+// ─── GET /api/scanner/files/preview?path=... ──────────────────────────────────
+// Query-based routes support nested folders (lot-.../copie-001.pdf), unlike a
+// single path parameter when the slash is URL-encoded by the browser/proxy.
+function resolveFileQuery(req) {
+  const cfg = loadSettings();
+  const rel = String(req.query.path || '').replace(/^\/+/, '');
+  if (!rel) return null;
+  return safePath(rel, cfg.filesDir);
+}
+
+router.get('/files/preview', (req, res) => {
+  const full = resolveFileQuery(req);
+  if (!full) return res.status(400).json({ error: 'Invalid path' });
+  if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+    return res.status(404).json({ error: 'File not found' });
+  }
+  res.sendFile(full, { headers: { 'Content-Disposition': 'inline' } });
+});
+
+router.get('/files/download', (req, res) => {
+  const full = resolveFileQuery(req);
+  if (!full) return res.status(400).json({ error: 'Invalid path' });
+  if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+    return res.status(404).json({ error: 'File not found' });
+  }
+  res.download(full, path.basename(full));
 });
 
 // ─── GET /api/scanner/files/:fname/preview ────────────────────────────────────

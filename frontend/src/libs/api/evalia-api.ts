@@ -385,6 +385,18 @@ export const scannerApi = {
       method: 'POST',
       body: JSON.stringify(opts),
     }),
+  startBatch: (opts: any) =>
+    request<any>('/scanner/batch', {
+      method: 'POST',
+      body: JSON.stringify(opts),
+    }),
+  getActiveBatch: () => request<any>('/scanner/batch/active'),
+  getBatch: (jobId: string) =>
+    request<any>(`/scanner/batch/${encodeURIComponent(jobId)}`),
+  cancelBatch: (jobId: string) =>
+    request<any>(`/scanner/batch/${encodeURIComponent(jobId)}/cancel`, {
+      method: 'POST',
+    }),
   getFiles: (folder?: string) =>
     request<any[]>(
       '/scanner/files' +
@@ -410,7 +422,7 @@ export const scannerApi = {
       body: JSON.stringify({ from, to }),
     }),
   fileDownloadUrl: (rel: string) =>
-    `${BASE_URL}/scanner/files/${encodeURIComponent(rel)}/download`,
+    `${BASE_URL}/scanner/files/download?path=${encodeURIComponent(rel)}`,
   filePreviewUrl: (rel: string) =>
-    `${BASE_URL}/scanner/files/${encodeURIComponent(rel)}/preview`,
+    `${BASE_URL}/scanner/files/preview?path=${encodeURIComponent(rel)}`,
 };

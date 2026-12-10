@@ -87,6 +87,12 @@ concours, ou crée une page de démonstration si aucune copie n'est disponible.
 Les options de résolution, de couleur, de recto-verso et de format (PDF ou
 JPEG) sont appliquées lors de la génération.
 
+Le mode **lot** simule un chargeur automatique en temps réel : de 10 à 100
+copies, avec un débit proche d'un scanner de production, une progression page
+par page, un débit calculé, un temps restant estimé et la possibilité
+d'interrompre le lot. Chaque copie est générée dans un dossier daté
+(`lot-...`) sous forme de PDF multipage ou d'images JPEG.
+
 ### Version minimaliste (sans Ollama)
 
 Pour démarrer une version portable/minimaliste sans le service `ollama` :

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useCallback, useState, useMemo } from 'react';
 import {
   Card,
   Button,
@@ -45,6 +45,8 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { scannerApi } from '@/libs/api/evalia-api';
+import { BatchScanPanel } from './batch-scan-panel';
+import { PdfViewerModal } from '@/components/shared/pdf-viewer-modal';
 
 export function ScannerContent() {
   const queryClient = useQueryClient();
@@ -63,6 +65,12 @@ export function ScannerContent() {
   // Dialogs
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [scanDialogOpen, setScanDialogOpen] = useState(false);
+  const [pdfViewer, setPdfViewer] = useState<{
+    title: string;
+    url: string;
+    downloadUrl: string;
+    downloadName: string;
+  } | null>(null);
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
 
@@ -97,6 +105,17 @@ export function ScannerContent() {
   const isSimulation = statusData?.simulation !== false;
   const scannerModel = statusData?.model || 'Scanner de démonstration';
 
+  const refreshFiles = useCallback(() => {
+    void refetchFiles();
+  }, [refetchFiles]);
+
+  const openBatchFolder = useCallback((folder: string) => {
+    const crumbs = folder.split('/').filter(Boolean);
+    setBreadcrumbs(crumbs);
+    setCurrentFolder(crumbs.join('/'));
+    setSelectedItem(null);
+  }, []);
+
   // Navigate folder
   const navigateTo = (crumbs: string[]) => {
     setBreadcrumbs(crumbs);
@@ -106,6 +125,27 @@ export function ScannerContent() {
 
   const handleOpenFolder = (folderName: string) => {
     navigateTo([...breadcrumbs, folderName]);
+  };
+
+  const handleFileClick = (file: any) => {
+    const isFolder = file.type === 'folder' || file.type === 'dir';
+    if (isFolder) {
+      handleOpenFolder(file.name);
+      return;
+    }
+    const rel = currentFolder ? `${currentFolder}/${file.name}` : file.name;
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      setPdfViewer({
+        title: file.name,
+        url: scannerApi.filePreviewUrl(rel),
+        downloadUrl: scannerApi.fileDownloadUrl(rel),
+        downloadName: file.name,
+      });
+      return;
+    }
+    setSelectedItem(file);
+    setRotation(0);
+    setZoom(1);
   };
 
   const handleCreateFolder = async () => {
@@ -219,8 +259,8 @@ export function ScannerContent() {
             </Tag>
           </div>
           <Typography.Text type="secondary" className="text-xs">
-            Numérisez les copies et retrouvez-les directement dans EPSA
-            Évaluation.
+            Numérisez un lot de copies en temps réel et retrouvez les fichiers
+            dans EPSA Évaluation.
           </Typography.Text>
         </div>
 
@@ -253,14 +293,18 @@ export function ScannerContent() {
             Paramètres
           </Button>
           <Button
-            type="primary"
             icon={<ScanOutlined />}
             onClick={() => setScanDialogOpen(true)}
           >
-            Démarrer un scan
+            Scan unitaire
           </Button>
         </Space>
       </div>
+
+      <BatchScanPanel
+        onOpenFolder={openBatchFolder}
+        onRefreshFiles={refreshFiles}
+      />
 
       {/* Main File Explorer & Inline Viewer */}
       <div className="flex flex-col items-stretch gap-4 lg:flex-row">
@@ -346,14 +390,7 @@ export function ScannerContent() {
                 return (
                   <div
                     key={file.name}
-                    onClick={() => {
-                      if (isDir) handleOpenFolder(file.name);
-                      else {
-                        setSelectedItem(file);
-                        setRotation(0);
-                        setZoom(1);
-                      }
-                    }}
+                    onClick={() => handleFileClick(file)}
                     className={`flex cursor-pointer flex-col items-center rounded-xl border p-3 text-center transition-all ${
                       isSelected
                         ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30'
@@ -391,14 +428,7 @@ export function ScannerContent() {
                 return (
                   <div
                     key={file.name}
-                    onClick={() => {
-                      if (isDir) handleOpenFolder(file.name);
-                      else {
-                        setSelectedItem(file);
-                        setRotation(0);
-                        setZoom(1);
-                      }
-                    }}
+                    onClick={() => handleFileClick(file)}
                     className={`flex cursor-pointer items-center justify-between rounded-lg p-2 text-xs ${
                       isSelected
                         ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
@@ -718,6 +748,15 @@ export function ScannerContent() {
           />
         </div>
       </Modal>
+
+      <PdfViewerModal
+        open={Boolean(pdfViewer)}
+        title={pdfViewer?.title}
+        url={pdfViewer?.url}
+        downloadUrl={pdfViewer?.downloadUrl}
+        downloadName={pdfViewer?.downloadName}
+        onClose={() => setPdfViewer(null)}
+      />
     </div>
   );
 }
